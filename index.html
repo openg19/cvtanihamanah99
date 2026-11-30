@@ -416,8 +416,9 @@
                   <option value="EXPENSE_CASH">💸 Beli Bahan / Biaya Produksi Tunai</option>
                   <option value="EXPENSE_CREDIT">📝 Beli Bahan Bon / Hutang Baru</option>
                 </optgroup>
-                <optgroup label="PELUNASAN NOTA (PINDAH SALDO KAS)">
-                  <option value="COLLECT_RECEIVABLE">🤝 Terima Pelunasan Piutang Pelanggan</option>
+                <optgroup label="KASBON / PINJAMAN & PELUNASAN (NETRAL LABA)">
+                  <option value="CASH_LOAN_OUT">🤝💸 Kasbon / Pinjaman Keluar (Bos / Karyawan)</option>
+                  <option value="COLLECT_RECEIVABLE">🤝 Terima Pelunasan Piutang / Kasbon</option>
                   <option value="PAY_PAYABLE">💳 Bayar Bon Hutang Supplier</option>
                 </optgroup>
                 <optgroup label="MODAL & PRIVE">
@@ -656,7 +657,8 @@
             <option value="SALE_CREDIT">Piutang Baru</option>
             <option value="EXPENSE_CASH">Biaya/Bahan Tunai</option>
             <option value="EXPENSE_CREDIT">Bon Hutang Baru</option>
-            <option value="COLLECT_RECEIVABLE">Pelunasan Piutang</option>
+            <option value="CASH_LOAN_OUT">Kasbon / Pinjaman Keluar</option>
+            <option value="COLLECT_RECEIVABLE">Pelunasan Piutang / Kasbon</option>
             <option value="PAY_PAYABLE">Pembayaran Bon Hutang</option>
           </select>
         </div>
@@ -1075,7 +1077,8 @@
               <option value="SALE_CREDIT">📋 Penjualan Piutang Baru</option>
               <option value="EXPENSE_CASH">💸 Beli Bahan / Biaya Tunai</option>
               <option value="EXPENSE_CREDIT">📝 Beli Bahan Bon / Hutang Baru</option>
-              <option value="COLLECT_RECEIVABLE">🤝 Pelunasan Piutang</option>
+              <option value="CASH_LOAN_OUT">🤝💸 Kasbon / Pinjaman Keluar</option>
+              <option value="COLLECT_RECEIVABLE">🤝 Pelunasan Piutang / Kasbon</option>
               <option value="PAY_PAYABLE">💳 Pembayaran Bon Hutang</option>
               <option value="OWNER_DRAW">🏠 Prive / Tabungan Kas</option>
               <option value="CAPITAL_IN">➕ Tambah Modal</option>
@@ -1744,6 +1747,7 @@
       let saleCredit = 0;
       let expenseCash = 0;
       let expenseCredit = 0;
+      let cashLoanOut = 0;
       let collectedRec = 0;
       let paidPay = 0;
       let ownerDraw = 0;
@@ -1766,6 +1770,7 @@
             expenseCredit += amt;
             dpOutFromCreditPurchases += dp;
             break;
+          case 'CASH_LOAN_OUT': cashLoanOut += amt; break;
           case 'COLLECT_RECEIVABLE': collectedRec += amt; break;
           case 'PAY_PAYABLE': paidPay += amt; break;
           case 'OWNER_DRAW': ownerDraw += amt; break;
@@ -1773,7 +1778,7 @@
         }
       });
 
-      const currentCash = month1EndingCash + saleCash + dpInFromCreditSales + collectedRec + capitalIn - expenseCash - dpOutFromCreditPurchases - paidPay - ownerDraw;
+      const currentCash = month1EndingCash + saleCash + dpInFromCreditSales + collectedRec + capitalIn - expenseCash - dpOutFromCreditPurchases - paidPay - ownerDraw - cashLoanOut;
       const currentRawStock = Number(appState.month2EndingRawStock) || 0;
       const currentFinishedStock = Number(appState.month2EndingFinishedStock) || 0;
       const currentStock = (currentRawStock + currentFinishedStock) || Number(appState.month2EndingStock) || 0;
@@ -2046,7 +2051,8 @@
         SALE_CREDIT: 'Menambah Daftar Piutang Baru & menambah Laba Bersih periode ini.',
         EXPENSE_CASH: 'Mengurangi Saldo Kas & menambah Biaya Produksi periode ini.',
         EXPENSE_CREDIT: 'Menambah Daftar Bon Hutang Baru & menambah Biaya Produksi periode ini.',
-        COLLECT_RECEIVABLE: 'Menambah Saldo Kas & mengurangi Sisa Piutang (Tidak dihitung ulang sebagai laba baru).',
+        CASH_LOAN_OUT: 'Mengurangi Saldo Kas & otomatis masuk ke Buku Piutang (Netral terhadap Laba). Saat dibayar, klik Terima Bayaran di Buku Piutang.',
+        COLLECT_RECEIVABLE: 'Menambah Saldo Kas & mengurangi Sisa Piutang / Kasbon (Tidak dihitung ulang sebagai laba baru).',
         PAY_PAYABLE: 'Mengurangi Saldo Kas & mengurangi Sisa Bon Hutang (Tidak dihitung ulang sebagai biaya baru).',
         OWNER_DRAW: 'Mengurangi Saldo Kas untuk prive pemilik (Bukan biaya produksi).',
         CAPITAL_IN: 'Menambah Saldo Kas dari suntikan modal baru (Bukan laba penjualan).'
@@ -2135,6 +2141,7 @@
         SALE_CREDIT: { label: 'Piutang Baru', badge: 'bg-teal-100 text-teal-800', cashEffect: 'Tempo', profitEffect: '+ Laba' },
         EXPENSE_CASH: { label: 'Biaya Tunai', badge: 'bg-rose-100 text-rose-800', cashEffect: '− Kas', profitEffect: '− Biaya' },
         EXPENSE_CREDIT: { label: 'Bon Baru', badge: 'bg-amber-100 text-amber-900', cashEffect: 'Tempo', profitEffect: '− Biaya' },
+        CASH_LOAN_OUT: { label: 'Kasbon Keluar', badge: 'bg-cyan-100 text-cyan-900', cashEffect: '− Kas', profitEffect: 'Netral (Masuk Piutang)' },
         COLLECT_RECEIVABLE: { label: 'Piutang Cair', badge: 'bg-blue-100 text-blue-800', cashEffect: '+ Kas', profitEffect: 'Netral' },
         PAY_PAYABLE: { label: 'Bayar Bon', badge: 'bg-indigo-100 text-indigo-800', cashEffect: '− Kas', profitEffect: 'Netral' },
         OWNER_DRAW: { label: 'Prive', badge: 'bg-purple-100 text-purple-800', cashEffect: '− Kas', profitEffect: 'Netral' },
@@ -2174,7 +2181,9 @@
         const isLunas = rem === 0;
         const originBadge = r.origin === 'MONTH_1'
           ? '<span class="text-[10px] font-bold bg-amber-100 text-amber-900 px-2 py-0.5 rounded">Sisa Bulan Lalu</span>'
-          : '<span class="text-[10px] font-bold bg-teal-100 text-teal-900 px-2 py-0.5 rounded">Piutang Bulan Ini</span>';
+          : (r.isLoan
+            ? '<span class="text-[10px] font-bold bg-cyan-100 text-cyan-900 px-2 py-0.5 rounded">Kasbon / Pinjaman</span>'
+            : '<span class="text-[10px] font-bold bg-teal-100 text-teal-900 px-2 py-0.5 rounded">Piutang Bulan Ini</span>');
 
         const card = document.createElement('div');
         card.className = `p-3.5 rounded-xl border ${isLunas ? 'bg-slate-50 border-slate-200 opacity-70' : 'bg-white border-slate-200 shadow-sm'} flex flex-col sm:flex-row sm:items-center justify-between gap-3`;
@@ -2589,7 +2598,22 @@
           }
         }
 
-        if (type === 'SALE_CREDIT') {
+        if (type === 'CASH_LOAN_OUT') {
+          const newLoanId = 'rec-loan-' + Date.now();
+          linkedId = newLoanId;
+          appState.receivables.push({
+            id: newLoanId,
+            origin: 'MONTH_2',
+            isLoan: true,
+            party: partyInput || 'Bos / Karyawan (Kasbon)',
+            description: note || 'Kasbon / Pinjaman Tunai',
+            totalInvoiceAmount: amount,
+            dpAmount: 0,
+            initialAmount: amount,
+            paidInMonth2: 0,
+            date
+          });
+        } else if (type === 'SALE_CREDIT') {
           const newRecId = 'rec-b2-' + Date.now();
           linkedId = newRecId;
           const remainingCredit = amount - dpAmount;
@@ -2673,7 +2697,7 @@
             rec.paidInMonth2 = Math.max(0, (rec.paidInMonth2 || 0) - oldAmount + newAmount);
           } else if (tx.type === 'PAY_PAYABLE' && pay) {
             pay.paidInMonth2 = Math.max(0, (pay.paidInMonth2 || 0) - oldAmount + newAmount);
-          } else if (tx.type === 'SALE_CREDIT' && rec) {
+          } else if ((tx.type === 'SALE_CREDIT' || tx.type === 'CASH_LOAN_OUT') && rec) {
             rec.totalInvoiceAmount = newAmount;
             rec.dpAmount = newDp;
             rec.initialAmount = Math.max(0, newAmount - newDp);
@@ -2736,7 +2760,7 @@
         } else if (tx.type === 'PAY_PAYABLE' && tx.linkedId) {
           const pay = appState.payables.find(p => p.id === tx.linkedId);
           if (pay) pay.paidInMonth2 = Math.max(0, pay.paidInMonth2 - tx.amount);
-        } else if (tx.type === 'SALE_CREDIT' && tx.linkedId) {
+        } else if ((tx.type === 'SALE_CREDIT' || tx.type === 'CASH_LOAN_OUT') && tx.linkedId) {
           appState.receivables = appState.receivables.filter(r => r.id !== tx.linkedId);
         } else if (tx.type === 'EXPENSE_CREDIT' && tx.linkedId) {
           appState.payables = appState.payables.filter(p => p.id !== tx.linkedId);
