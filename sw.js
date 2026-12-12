@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cv-tanih-amanah99-v6';
+const CACHE_NAME = 'cv-tanih-amanah99-v7';
 const ASSETS = ['/', '/index.html', '/manifest.json', '/icon-192.png', '/icon-512.png'];
 
 self.addEventListener('install', (event) => {
