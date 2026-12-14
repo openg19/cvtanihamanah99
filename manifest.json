@@ -1,13 +1,13 @@
 {
-  "name": "CV TANIH AMANAH99 \u2014 Keuangan & Produksi",
-  "short_name": "TANIH AMANAH99",
+  "name": "RENG TANIH 99 — Executive ERP",
+  "short_name": "RENG TANIH 99",
   "description": "Sistem Manajemen Keuangan, Kas, Stok, Bon Hutang & Piutang Produksi Bawang Goreng CV TANIH AMANAH99",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait-primary",
   "background_color": "#020617",
-  "theme_color": "#020617",
+  "theme_color": "#111318",
   "icons": [
     {
       "src": "/icon-192.png",
