@@ -2796,6 +2796,17 @@
     window.addEventListener('online', () => {
       if (currentSession) syncFromCloud(currentSession, false, false);
     });
+    // Klik badge Auto-Sync untuk paksa tarik & cek status diagnosa server
+    document.getElementById('cloudSyncBadge')?.addEventListener('click', async () => {
+      if (!currentSession) return;
+      const res = await syncFromCloud(currentSession, true, false);
+      const rev = Number(store.serverRev) || 0;
+      const pCount = (store.periods || []).reduce((s, p) => s + (p.transactions?.length || 0), 0);
+      if (typeof showToast === 'function') {
+        if (res && res.ok) showToast(`Auto-Sync Aktif • Rev #${rev} • ${pCount} transaksi tersinkron`, '☁️');
+        else showToast(res?.message || 'Gagal terhubung ke server sync', '⚠️');
+      }
+    });
 
     function getActivePeriod() {
       return store.periods.find(p => p.id === store.activePeriodId) || store.periods[store.periods.length - 1];

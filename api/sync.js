@@ -99,7 +99,10 @@ module.exports = async function handler(req, res) {
           headers: { Authorization: `Bearer ${restCreds.token}`, 'Content-Type': 'application/json' },
           body: JSON.stringify(['SET', key, stamped.bodyStr])
         });
-        if (!r.ok) return res.status(500).json({ error: `Redis REST SET gagal (${r.status})` });
+        const setJson = await r.json().catch(() => ({}));
+        if (!r.ok || (setJson && setJson.error)) {
+          return res.status(500).json({ error: (setJson && setJson.error) ? `Redis SET: ${setJson.error}` : `Redis REST SET gagal (${r.status})` });
+        }
         return res.status(200).json({ ok: true, updatedAt: stamped.updatedAt, serverRev: stamped.serverRev });
       }
     }
