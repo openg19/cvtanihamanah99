@@ -88,6 +88,12 @@
     body.employee-mode:not(.emp-view-video) #employeeTiktokReportCard {
       display: none !important;
     }
+    body.employee-mode #gpsCalibrationBanner,
+    body.employee-mode #attGpsStatusWrap,
+    body.employee-mode #gpsMapsLink,
+    body.employee-mode #attEmpSelectWrap {
+      display: none !important;
+    }
     body.standalone-video-form #loginOverlay,
     body.standalone-video-form #sideDrawerPanel,
     body.standalone-video-form #sideDrawerBackdrop,
@@ -268,7 +274,6 @@
     body.employee-mode #tab-laporan-tiktok,
     body.employee-mode #btnToggleDesktopSidebar,
     body.employee-mode #adminAttendanceSettings,
-    body.employee-mode #attendanceHistoryCard,
     body.employee-mode #gpsCalibrationBanner,
     body.employee-mode #btnExportAttendanceCsv {
       display: none !important;
@@ -1102,44 +1107,53 @@
           <button type="button" id="btnEmpSwitchVideo" class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold text-slate-700 hover:bg-white/70 transition">🎬 Kirim Link Video</button>
         </div>
 
-        <!-- Header Ringkas & Status GPS -->
-        <div id="attMainFormCard" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-3">
-          <div class="flex items-center justify-between gap-2">
-            <div>
-              <h2 class="text-base sm:text-lg font-extrabold text-slate-900">🛡️ Absensi Karyawan</h2>
+        <!-- Terminal Absensi Digital (Gaya Kartu Reguler & Lemburan) -->
+        <div id="attMainFormCard" class="bg-white rounded-3xl border border-slate-200 shadow-sm p-4 sm:p-6 space-y-4">
+          <!-- Header Tengah Terminal -->
+          <div class="text-center space-y-2 relative">
+            <div class="flex items-center justify-between gap-2 text-[11px] mb-1">
+              <span id="attTerminalEmpPill" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 font-bold">👤 Karyawan</span>
+              <div class="flex items-center gap-2">
+                <span id="attLiveClock" class="font-mono text-xs sm:text-sm font-black text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">--:--:--</span>
+                <a id="gpsMapsLink" href="https://maps.app.goo.gl/uBJrvnJBFJAqdGVi6" target="_blank" rel="noopener noreferrer" class="text-[10px] font-bold text-blue-600 hover:underline">🗺️ Lokasi Toko</a>
+              </div>
             </div>
-            <div class="text-right shrink-0">
-              <div id="attLiveClock" class="font-mono text-sm sm:text-base font-black text-amber-600">--:--:--</div>
-              <a id="gpsMapsLink" href="https://maps.app.goo.gl/uBJrvnJBFJAqdGVi6" target="_blank" rel="noopener noreferrer" class="text-[10px] font-bold text-blue-600 hover:underline">🗺️ Lokasi Toko</a>
+            <h2 class="text-xl sm:text-2xl font-black tracking-tight text-slate-900">Terminal Absensi Digital</h2>
+            <div class="flex flex-wrap items-center justify-center gap-2">
+              <span id="attTerminalDatePill" class="inline-block px-4 py-1 rounded-full bg-white border border-slate-200 shadow-sm text-xs sm:text-sm font-semibold text-slate-600">Memuat tanggal...</span>
+              <span id="attTerminalShiftPill" class="inline-block px-3 py-1 rounded-full bg-slate-100 text-[11px] font-bold text-slate-600">Shift 07:00 - 17:00</span>
             </div>
           </div>
 
+          <!-- Banner Status Persetujuan Izin/Sakit (Muncul di Layar Karyawan) -->
+          <div id="empLeaveStatusBanner" class="hidden rounded-2xl border px-3.5 py-2.5 text-xs flex items-center justify-between gap-2"></div>
+
+          <!-- Banner Kalibrasi GPS (Khusus Admin, otomatis tersembunyi untuk Karyawan) -->
           <div id="gpsCalibrationBanner" class="rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-950 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
             <div><strong>Titik Toko Belum Dikunci:</strong> Klik <strong>Kunci Lokasi Toko</strong> saat berada di toko (maks 20m).</div>
             <button type="button" id="btnLockCurrentGps" class="px-3 py-1.5 rounded-lg bg-amber-600 text-white font-bold hover:bg-amber-700 shrink-0">📌 Kunci Lokasi Toko</button>
           </div>
 
-          <!-- Form Absen Super Simple (Tanpa Pilihan Tanggal — Otomatis Tanggal & Jam Aktual) -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-            <div>
+          <!-- Pilihan Karyawan (Khusus Admin) & Mode Absensi (Hadir / Izin / Sakit) -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div id="attEmpSelectWrap">
               <label for="attEmployeeSelect" class="block text-[11px] font-bold text-slate-600 mb-1">Karyawan</label>
               <select id="attEmployeeSelect" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs sm:text-sm font-bold text-slate-900"></select>
             </div>
             <div>
-              <label for="attStatusSelect" class="block text-[11px] font-bold text-slate-600 mb-1">Status</label>
+              <label for="attStatusSelect" class="block text-[11px] font-bold text-slate-600 mb-1">Jenis Absensi</label>
               <select id="attStatusSelect" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs sm:text-sm font-semibold text-slate-900">
-                <option value="Hadir">Hadir</option>
-                <option value="Izin">Izin</option>
-                <option value="Sakit">Sakit</option>
-                <option value="Alpha">Alpha</option>
+                <option value="Hadir">Hadir (Kerja / Lembur)</option>
+                <option value="Izin">Ajukan Izin (Butuh Persetujuan Admin)</option>
+                <option value="Sakit">Ajukan Sakit (Butuh Persetujuan Admin)</option>
               </select>
             </div>
           </div>
 
-          <!-- Selfie Kamera Langsung -->
-          <div id="attSelfieCard" class="rounded-xl bg-slate-50 border border-slate-200 p-3 space-y-2">
+          <!-- Selfie Kamera Langsung (Wajib saat Hadir/Lembur) -->
+          <div id="attSelfieCard" class="rounded-2xl bg-slate-50 border border-slate-200 p-3 space-y-2">
             <div class="flex items-center justify-between text-xs">
-              <span class="font-bold text-slate-800">📷 Selfie Kamera Depan (Wajib)</span>
+              <span class="font-bold text-slate-800">📷 Selfie Kamera Depan (Wajib sebelum klik tombol)</span>
               <span id="attSelfieMeta" class="text-[10px] font-bold text-slate-400">Belum ada foto</span>
             </div>
             <input type="file" id="attSelfieInput" accept="image/*" capture="user" class="hidden" />
@@ -1147,27 +1161,72 @@
               <img id="attSelfiePreviewImg" src="" alt="Preview Selfie" class="w-full max-h-48 object-cover" />
               <button type="button" id="btnClearSelfie" class="absolute top-2 right-2 px-2 py-1 rounded-md bg-slate-950/80 text-white text-[10px] font-bold hover:bg-rose-600">✕ Ulang</button>
             </div>
-            <button type="button" id="btnTakeSelfie" class="w-full py-2.5 rounded-xl border-2 border-dashed border-amber-400 bg-amber-50 hover:bg-amber-100 text-amber-950 text-xs font-extrabold transition">
+            <button type="button" id="btnTakeSelfie" class="w-full py-2.5 rounded-xl border-2 border-dashed border-emerald-400 bg-emerald-50/70 hover:bg-emerald-100 text-emerald-950 text-xs font-extrabold transition">
               📸 Ambil Selfie Langsung
             </button>
           </div>
 
-          <!-- Status GPS & Catatan Ringkas -->
-          <div class="flex flex-col sm:flex-row gap-2">
-            <div id="attGpsStatusWrap" class="flex-1 rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 text-[11px] flex items-center justify-between gap-2">
-              <span id="attGpsReadout" class="font-bold text-slate-700 truncate">GPS siap dicek (maks 20m)</span>
-              <button type="button" id="btnTestGps" class="text-blue-600 font-extrabold shrink-0 hover:underline">🔄 Cek</button>
+          <!-- Terminal 2 Kartu: Absensi Kerja Reguler & Absensi Lemburan -->
+          <div id="attWorkActions" class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+            <!-- Kartu Kiri: Absensi Kerja Reguler -->
+            <div class="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden flex flex-col">
+              <div class="bg-[#059669] text-white px-4 py-3 flex items-center justify-center gap-2 font-extrabold text-sm sm:text-base">
+                <svg class="w-5 h-5 shrink-0" fill="currentColor" viewBox="0 0 24 24"><path d="M10 4h4a2 2 0 0 1 2 2v1h4a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h4V6a2 2 0 0 1 2-2zm4 3V6h-4v1h4z"/></svg>
+                <span>Absensi Kerja Reguler</span>
+              </div>
+              <div class="p-5 flex flex-col items-center justify-between gap-5 flex-1">
+                <button type="button" id="btnTerminalRegAction" data-mode="in" class="w-36 h-36 sm:w-40 sm:h-40 rounded-2xl bg-gradient-to-b from-emerald-400 to-emerald-600 hover:from-emerald-500 hover:to-emerald-700 active:scale-95 text-white shadow-lg shadow-emerald-600/30 flex flex-col items-center justify-center gap-2.5 transition">
+                  <span id="btnTerminalRegIcon" class="text-3xl leading-none">↪️</span>
+                  <span id="btnTerminalRegLabel" class="text-sm sm:text-base font-extrabold tracking-tight">Masuk Kerja</span>
+                </button>
+                <div class="grid grid-cols-2 gap-2.5 w-full">
+                  <div class="rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2.5 text-center">
+                    <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Jam Masuk</div>
+                    <div id="termCheckInVal" class="font-mono text-sm sm:text-base font-black text-emerald-700 mt-1">--:--:--</div>
+                  </div>
+                  <div class="rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2.5 text-center">
+                    <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Jam Pulang</div>
+                    <div id="termCheckOutVal" class="font-mono text-sm sm:text-base font-black text-orange-600 mt-1">--:--:--</div>
+                  </div>
+                </div>
+              </div>
             </div>
-            <input type="text" id="attNoteInput" placeholder="Catatan singkat (opsional)" class="sm:w-56 rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs text-slate-900" />
+
+            <!-- Kartu Kanan: Absensi Lemburan -->
+            <div class="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden flex flex-col">
+              <div class="bg-[#4F46E5] text-white px-4 py-3 flex items-center justify-center gap-2 font-extrabold text-sm sm:text-base">
+                <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 1 1-18 0 9 9 0 0 1 18 0z"/></svg>
+                <span>Absensi Lemburan</span>
+              </div>
+              <div class="p-5 flex flex-col items-center justify-between gap-5 flex-1">
+                <button type="button" id="btnTerminalOtAction" data-mode="ot_start" class="w-36 h-36 sm:w-40 sm:h-40 rounded-2xl bg-gradient-to-b from-indigo-400 to-indigo-600 hover:from-indigo-500 hover:to-indigo-700 active:scale-95 text-white shadow-lg shadow-indigo-600/30 flex flex-col items-center justify-center gap-2.5 transition">
+                  <span id="btnTerminalOtIcon" class="text-3xl leading-none">🌙</span>
+                  <span id="btnTerminalOtLabel" class="text-sm sm:text-base font-extrabold tracking-tight">Mulai Lembur</span>
+                </button>
+                <div class="grid grid-cols-2 gap-2.5 w-full">
+                  <div class="rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2.5 text-center">
+                    <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Mulai Lembur</div>
+                    <div id="termOtStartVal" class="font-mono text-sm sm:text-base font-black text-indigo-700 mt-1">--:--:--</div>
+                  </div>
+                  <div class="rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2.5 text-center">
+                    <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Selesai Lembur</div>
+                    <div id="termOtEndVal" class="font-mono text-sm sm:text-base font-black text-rose-600 mt-1">--:--:--</div>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
 
-          <!-- Tombol Aksi Bersih (Hadir/Lembur vs Pengajuan Izin Bebas GPS) -->
-          <div id="attWorkActions" class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
-            <button type="button" id="btnAttCheckIn" class="py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm transition">🟢 Masuk</button>
-            <button type="button" id="btnAttCheckOut" class="py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold shadow-sm transition">🔵 Pulang</button>
-            <button type="button" id="btnAttOtStart" class="py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-extrabold shadow-sm transition">⚡ Mulai Lembur</button>
-            <button type="button" id="btnAttOtEnd" class="py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-300 text-xs font-extrabold shadow-sm transition">🏁 Selesai Lembur</button>
+          <!-- Status GPS (Khusus Admin) & Catatan Singkat -->
+          <div class="flex flex-col sm:flex-row gap-2">
+            <div id="attGpsStatusWrap" class="flex-1 rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 text-[11px] flex items-center justify-between gap-2">
+              <span id="attGpsReadout" class="font-bold text-slate-700 truncate">GPS dicek otomatis saat absen</span>
+              <button type="button" id="btnTestGps" class="text-blue-600 font-extrabold shrink-0 hover:underline">🔄 Cek</button>
+            </div>
+            <input type="text" id="attNoteInput" placeholder="Catatan / alasan izin atau sakit (opsional saat hadir)" class="flex-1 rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs text-slate-900" />
           </div>
+
+          <!-- Tombol Pengajuan Izin / Sakit (Muncul saat pilih Izin/Sakit) -->
           <div id="attLeaveActions" class="hidden pt-1">
             <button type="button" id="btnAttSubmitLeave" class="w-full py-3 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 text-xs sm:text-sm font-extrabold shadow-md transition">
               📩 Ajukan Izin / Sakit (Menunggu Persetujuan Admin)
@@ -1247,7 +1306,7 @@
                   <th class="py-2 px-2.5">Foto</th>
                   <th class="py-2 px-2.5">Karyawan</th>
                   <th class="py-2 px-2.5">Jam</th>
-                  <th class="py-2 px-2.5">Telat</th>
+                  <th class="py-2 px-2.5">Status</th>
                   <th class="py-2 px-2.5">GPS</th>
                   <th class="py-2 px-2.5 text-right">Aksi</th>
                 </tr>
@@ -4957,6 +5016,11 @@
       });
     }
     if (!Array.isArray(st.attendanceLogs)) st.attendanceLogs = [];
+    st.attendanceLogs.forEach(l => {
+      if (l && l.status !== 'Izin' && l.status !== 'Sakit' && l.approval === 'Pending') {
+        l.approval = 'Approved';
+      }
+    });
   }
 
   function getEmpWorkCfg(empId, globalCfg) {
@@ -4976,9 +5040,9 @@
   }
 
   function parseTimeToMins(t) {
-    if (!t || !/^\d{2}:\d{2}$/.test(t)) return null;
-    const [h, m] = t.split(':').map(Number);
-    return h * 60 + m;
+    if (!t || !/^\d{2}:\d{2}(?::\d{2})?$/.test(t)) return null;
+    const parts = t.split(':').map(Number);
+    return parts[0] * 60 + parts[1];
   }
 
   function computeLateMinutes(checkIn, workStart) {
@@ -5041,7 +5105,51 @@
   function getCurrentPositionPromise() {
     return new Promise((resolve, reject) => {
       if (!navigator.geolocation) return reject(new Error('Browser tidak mendukung GPS'));
-      navigator.geolocation.getCurrentPosition(pos => resolve(pos.coords), err => reject(new Error(err.message || 'Izin GPS ditolak')), { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 });
+      let best = null;
+      let settled = false;
+      let watchId = null;
+      const finish = (ok, val) => {
+        if (settled) return;
+        settled = true;
+        if (watchId !== null) { try { navigator.geolocation.clearWatch(watchId); } catch (_) {} }
+        clearTimeout(timer);
+        if (ok) resolve(val);
+        else reject(val);
+      };
+      // Kumpulkan fix GPS paling akurat hingga 4.5 detik (langsung selesai jika akurasi <= 15m)
+      const timer = setTimeout(() => {
+        if (best) return finish(true, best);
+        navigator.geolocation.getCurrentPosition(
+          pos => finish(true, pos.coords),
+          err => finish(false, new Error(err.message || 'Izin GPS ditolak')),
+          { enableHighAccuracy: false, timeout: 8000, maximumAge: 15000 }
+        );
+      }, 4500);
+      try {
+        watchId = navigator.geolocation.watchPosition(
+          pos => {
+            const c = pos.coords;
+            if (!best || (c.accuracy || 9999) < (best.accuracy || 9999)) {
+              best = c;
+            }
+            if (c.accuracy && c.accuracy <= 15) {
+              finish(true, best);
+            }
+          },
+          err => {
+            if (err && err.code === 1) {
+              finish(false, new Error('Izin GPS ditolak oleh browser/HP'));
+            }
+          },
+          { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+        );
+      } catch (e) {
+        navigator.geolocation.getCurrentPosition(
+          pos => finish(true, pos.coords),
+          err => finish(false, new Error(err.message || 'Izin GPS ditolak')),
+          { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 }
+        );
+      }
     });
   }
 
@@ -5333,6 +5441,109 @@
       empSelect.innerHTML = list.map(e => `<option value="${e.id}">${e.name} (${e.role || 'Staf'})</option>`).join('');
       if (prevVal && [...empSelect.options].some(o => o.value === prevVal)) empSelect.value = prevVal;
     }
+
+    // Update Terminal Absensi Digital (Tanggal Indo, Shift, Jam Masuk/Pulang/Lembur hari ini, & Status Izin/Sakit)
+    const _nowTerm = new Date();
+    const _todayKey = `${_nowTerm.getFullYear()}-${String(_nowTerm.getMonth() + 1).padStart(2, '0')}-${String(_nowTerm.getDate()).padStart(2, '0')}`;
+    const _datePill = document.getElementById('attTerminalDatePill');
+    if (_datePill) {
+      try {
+        _datePill.textContent = new Intl.DateTimeFormat('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(_nowTerm);
+      } catch (_) {
+        _datePill.textContent = _todayKey;
+      }
+    }
+    const activeEmpId = employeeSession ? employeeSession.id : (empSelect?.value || store.employees[0]?.id);
+    const activeEmp = store.employees.find(e => e.id === activeEmpId);
+    const activeEmpCfg = getEmpWorkCfg(activeEmpId, cfg);
+    const _empPill = document.getElementById('attTerminalEmpPill');
+    if (_empPill) _empPill.textContent = activeEmp ? `👤 ${activeEmp.name}` : '👤 Karyawan';
+    const _shiftPill = document.getElementById('attTerminalShiftPill');
+    if (_shiftPill) _shiftPill.textContent = `Shift ${activeEmpCfg.workStartTime || '07:00'} - ${activeEmpCfg.workEndTime || '17:00'}`;
+
+    const todayLog = store.attendanceLogs.find(l => l.employeeId === activeEmpId && l.date === _todayKey && (!activePeriod || l.periodId === activePeriod.id || !l.periodId));
+    const fmtTermTime = (t) => !t ? '--:--:--' : (t.length === 5 ? `${t}:00` : t);
+    const elIn = document.getElementById('termCheckInVal');
+    const elOut = document.getElementById('termCheckOutVal');
+    const elOtS = document.getElementById('termOtStartVal');
+    const elOtE = document.getElementById('termOtEndVal');
+    if (elIn) elIn.textContent = fmtTermTime(todayLog?.checkIn);
+    if (elOut) elOut.textContent = fmtTermTime(todayLog?.checkOut);
+    if (elOtS) elOtS.textContent = fmtTermTime(todayLog?.otStart);
+    if (elOtE) elOtE.textContent = fmtTermTime(todayLog?.otEnd);
+
+    const btnReg = document.getElementById('btnTerminalRegAction');
+    const btnRegIcon = document.getElementById('btnTerminalRegIcon');
+    const btnRegLabel = document.getElementById('btnTerminalRegLabel');
+    if (btnReg && btnRegIcon && btnRegLabel) {
+      if (!todayLog || !todayLog.checkIn) {
+        btnReg.dataset.mode = 'in';
+        btnReg.disabled = false;
+        btnReg.className = 'w-36 h-36 sm:w-40 sm:h-40 rounded-2xl bg-gradient-to-b from-emerald-400 to-emerald-600 hover:from-emerald-500 hover:to-emerald-700 active:scale-95 text-white shadow-lg shadow-emerald-600/30 flex flex-col items-center justify-center gap-2.5 transition';
+        btnRegIcon.textContent = '↪️';
+        btnRegLabel.textContent = 'Masuk Kerja';
+      } else if (!todayLog.checkOut) {
+        btnReg.dataset.mode = 'out';
+        btnReg.disabled = false;
+        btnReg.className = 'w-36 h-36 sm:w-40 sm:h-40 rounded-2xl bg-gradient-to-b from-orange-400 to-orange-600 hover:from-orange-500 hover:to-orange-700 active:scale-95 text-white shadow-lg shadow-orange-600/30 flex flex-col items-center justify-center gap-2.5 transition';
+        btnRegIcon.textContent = '↩️';
+        btnRegLabel.textContent = 'Pulang Kerja';
+      } else {
+        btnReg.dataset.mode = 'done';
+        btnReg.disabled = true;
+        btnReg.className = 'w-36 h-36 sm:w-40 sm:h-40 rounded-2xl bg-emerald-100 border-2 border-emerald-300 text-emerald-800 flex flex-col items-center justify-center gap-2 cursor-default';
+        btnRegIcon.textContent = '✅';
+        btnRegLabel.textContent = 'Selesai Kerja';
+      }
+    }
+
+    const btnOt = document.getElementById('btnTerminalOtAction');
+    const btnOtIcon = document.getElementById('btnTerminalOtIcon');
+    const btnOtLabel = document.getElementById('btnTerminalOtLabel');
+    if (btnOt && btnOtIcon && btnOtLabel) {
+      if (!todayLog || !todayLog.otStart) {
+        btnOt.dataset.mode = 'ot_start';
+        btnOt.disabled = false;
+        btnOt.className = 'w-36 h-36 sm:w-40 sm:h-40 rounded-2xl bg-gradient-to-b from-indigo-400 to-indigo-600 hover:from-indigo-500 hover:to-indigo-700 active:scale-95 text-white shadow-lg shadow-indigo-600/30 flex flex-col items-center justify-center gap-2.5 transition';
+        btnOtIcon.textContent = '🌙';
+        btnOtLabel.textContent = 'Mulai Lembur';
+      } else if (!todayLog.otEnd) {
+        btnOt.dataset.mode = 'ot_end';
+        btnOt.disabled = false;
+        btnOt.className = 'w-36 h-36 sm:w-40 sm:h-40 rounded-2xl bg-gradient-to-b from-rose-500 to-rose-600 hover:from-rose-600 hover:to-rose-700 active:scale-95 text-white shadow-lg shadow-rose-600/30 flex flex-col items-center justify-center gap-2.5 transition';
+        btnOtIcon.textContent = '🏁';
+        btnOtLabel.textContent = 'Selesai Lembur';
+      } else {
+        btnOt.dataset.mode = 'done';
+        btnOt.disabled = true;
+        btnOt.className = 'w-36 h-36 sm:w-40 sm:h-40 rounded-2xl bg-indigo-100 border-2 border-indigo-300 text-indigo-800 flex flex-col items-center justify-center gap-2 cursor-default';
+        btnOtIcon.textContent = '✅';
+        btnOtLabel.textContent = 'Selesai Lembur';
+      }
+    }
+
+    // Banner Status Persetujuan Izin / Sakit untuk Karyawan
+    const leaveBanner = document.getElementById('empLeaveStatusBanner');
+    if (leaveBanner) {
+      const latestLeave = store.attendanceLogs
+        .filter(l => l.employeeId === activeEmpId && (l.status === 'Izin' || l.status === 'Sakit') && (!activePeriod || l.periodId === activePeriod.id || !l.periodId))
+        .slice(-1)[0];
+      if (latestLeave) {
+        leaveBanner.classList.remove('hidden');
+        if (latestLeave.approval === 'Approved') {
+          leaveBanner.className = 'rounded-2xl border border-emerald-300 bg-emerald-50 text-emerald-900 px-3.5 py-2.5 text-xs flex items-center justify-between gap-2';
+          leaveBanner.innerHTML = `<div><strong>✅ Pengajuan ${latestLeave.status} (${latestLeave.date}) DISETUJUI Admin</strong>${latestLeave.note ? ` — <span class="italic">${latestLeave.note}</span>` : ''}</div>`;
+        } else if (latestLeave.approval === 'Rejected') {
+          leaveBanner.className = 'rounded-2xl border border-rose-300 bg-rose-50 text-rose-900 px-3.5 py-2.5 text-xs flex items-center justify-between gap-2';
+          leaveBanner.innerHTML = `<div><strong>❌ Pengajuan ${latestLeave.status} (${latestLeave.date}) DITOLAK Admin</strong>${latestLeave.note ? ` — <span class="italic">${latestLeave.note}</span>` : ''}</div>`;
+        } else {
+          leaveBanner.className = 'rounded-2xl border border-amber-300 bg-amber-50 text-amber-950 px-3.5 py-2.5 text-xs flex items-center justify-between gap-2';
+          leaveBanner.innerHTML = `<div><strong>⏳ Pengajuan ${latestLeave.status} (${latestLeave.date}) MENUNGGU Persetujuan Admin</strong>${latestLeave.note ? ` — <span class="italic">${latestLeave.note}</span>` : ''}</div>`;
+        }
+      } else {
+        leaveBanner.classList.add('hidden');
+      }
+    }
     // Update info penggunaan ruang foto absensi (hemat database Vercel/VPS)
     const photoInfoEl = document.getElementById('attPhotoStorageInfo');
     if (photoInfoEl) {
@@ -5359,7 +5570,7 @@
     }
 
     const periodLogs = store.attendanceLogs.filter(l => (!activePeriod || l.periodId === activePeriod.id || !l.periodId) && (!employeeSession || l.employeeId === employeeSession.id));
-    const pendingCount = periodLogs.filter(l => l.approval === 'Pending').length;
+    const pendingCount = periodLogs.filter(l => (l.status === 'Izin' || l.status === 'Sakit') && l.approval === 'Pending').length;
     const badgeEl = document.getElementById('badgePendingAttendance');
     if (badgeEl) badgeEl.textContent = String(pendingCount);
 
@@ -5384,7 +5595,7 @@
           const gpsBadge = log.gpsStatus === 'Dalam Radius'
             ? `<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold">${log.distanceMeters ?? 0}m</span>`
             : `<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 font-bold">${log.distanceMeters !== null && log.distanceMeters !== undefined ? `${log.distanceMeters}m` : 'Manual'}</span>`;
-          const approveBtn = (!employeeSession && log.approval === 'Pending')
+          const approveBtn = (!employeeSession && (log.status === 'Izin' || log.status === 'Sakit') && log.approval === 'Pending')
             ? `<button type="button" data-att-approve="${log.id}" class="px-2 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold mr-1">Setujui</button><button type="button" data-att-reject="${log.id}" class="px-2 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-bold mr-1">Tolak</button>`
             : '';
           const delBtn = !employeeSession ? `<button type="button" data-att-del="${log.id}" class="text-slate-400 hover:text-rose-600 font-bold">✕</button>` : '';
@@ -5409,6 +5620,7 @@
   }
 
   async function lockCurrentGpsHandler() {
+    if (typeof showToast === 'function') showToast('📍 Membaca lokasi GPS otomatis...', '📡');
     try {
       const coords = await getCurrentPositionPromise();
       ensureAttendanceState(store);
@@ -5427,11 +5639,15 @@
       const coords = await getCurrentPositionPromise();
       const cfg = store.attendanceConfig;
       if (typeof cfg.lat === 'number' && typeof cfg.lng === 'number') {
-        const dist = haversineMeters(cfg.lat, cfg.lng, coords.latitude, coords.longitude);
-        const ok = dist <= Number(cfg.radiusMeters || 20);
+        const rawDist = haversineMeters(cfg.lat, cfg.lng, coords.latitude, coords.longitude);
+        const acc = Math.round(coords.accuracy || 0);
+        const effectiveDist = Math.max(0, rawDist - Math.min(acc, 150));
+        const ok = effectiveDist <= Number(cfg.radiusMeters || 20);
         if (readout) {
           readout.className = ok ? 'font-bold text-emerald-700 truncate' : 'font-bold text-rose-700 truncate';
-          readout.textContent = ok ? `✅ Dalam Radius (${dist}m ≤ ${cfg.radiusMeters}m)` : `❌ Luar Radius (${dist}m > ${cfg.radiusMeters}m)`;
+          readout.textContent = ok
+            ? `✅ Dalam Radius (${rawDist}m, akurasi ±${acc}m)`
+            : `❌ Luar Radius (${rawDist}m > ${cfg.radiusMeters}m, akurasi ±${acc}m)`;
         }
       } else if (readout) {
         readout.textContent = `GPS: ${coords.latitude.toFixed(5)}, ${coords.longitude.toFixed(5)} (Toko belum dikunci)`;
@@ -5498,32 +5714,36 @@
 
     const cfg = store.attendanceConfig;
     const maxRadius = Number(cfg.radiusMeters || 20);
-    let gpsStatus = 'Belum Dikalibrasi', distanceMeters = null, coordsText = '-';
+    let gpsStatus = 'Belum Dikalibrasi', distanceMeters = null, effectiveDist = null, gpsAcc = 0, coordsText = '-';
     try {
       const coords = await getCurrentPositionPromise();
-      coordsText = `${coords.latitude.toFixed(6)},${coords.longitude.toFixed(6)}`;
+      gpsAcc = Math.round(coords.accuracy || 0);
+      coordsText = `${coords.latitude.toFixed(6)},${coords.longitude.toFixed(6)} (±${gpsAcc}m)`;
       if (typeof cfg.lat === 'number' && typeof cfg.lng === 'number') {
         distanceMeters = haversineMeters(cfg.lat, cfg.lng, coords.latitude, coords.longitude);
-        gpsStatus = distanceMeters <= maxRadius ? 'Dalam Radius' : 'Di Luar Radius';
+        // Kompensasi akurasi sinyal GPS dalam ruangan (maks 150m) agar karyawan di lokasi toko tidak salah ditolak karena drift Wi-Fi/BTS
+        effectiveDist = Math.max(0, distanceMeters - Math.min(gpsAcc, 150));
+        gpsStatus = effectiveDist <= maxRadius ? 'Dalam Radius' : 'Di Luar Radius';
       } else gpsStatus = 'GPS Terbaca (Belum Dikunci)';
     } catch (err) {
       gpsStatus = 'GPS Nonaktif';
       if (chosenStatus === 'Hadir' && employeeSession) {
-        if (typeof showToast === 'function') showToast('GPS wajib aktif untuk absensi hadir.', '❌');
+        if (typeof showToast === 'function') showToast('GPS wajib aktif di HP untuk absensi hadir.', '❌');
         return;
       }
     }
 
-    if (chosenStatus === 'Hadir' && typeof cfg.lat === 'number' && typeof cfg.lng === 'number' && distanceMeters !== null && distanceMeters > maxRadius) {
-      if (typeof showToast === 'function') showToast(`Ditolak! Jarak ${distanceMeters}m melebihi batas ${maxRadius}m.`, '🚫');
+    if (chosenStatus === 'Hadir' && typeof cfg.lat === 'number' && typeof cfg.lng === 'number' && effectiveDist !== null && effectiveDist > maxRadius) {
+      if (typeof showToast === 'function') showToast(`Ditolak! Lokasi Anda terlalu jauh (${distanceMeters}m, akurasi ±${gpsAcc}m, batas ${maxRadius}m).`, '🚫');
       return;
     }
 
     const empCfg = getEmpWorkCfg(emp.id, cfg);
-    const nowTime = new Date().toTimeString().slice(0, 5);
+    const nowTime = new Date().toTimeString().slice(0, 8);
     const lateMinutes = (mode === 'in' && chosenStatus === 'Hadir') ? computeLateMinutes(nowTime, empCfg.workStartTime || '07:00') : 0;
     const finalStatus = (mode === 'in' && chosenStatus === 'Hadir' && lateMinutes > 0) ? 'Telat' : chosenStatus;
-    const approval = (gpsStatus === 'Dalam Radius' || !employeeSession) ? 'Approved' : 'Pending';
+    // Absensi hadir/telat/lembur langsung sah (Approved) — hanya Izin & Sakit yang butuh persetujuan Admin
+    const approval = 'Approved';
 
     let existing = store.attendanceLogs.find(l => l.employeeId === emp.id && l.date === date && (!activePeriod || l.periodId === activePeriod.id));
     if (!existing) {
@@ -5571,10 +5791,15 @@
   });
 
   document.getElementById('btnTestGps')?.addEventListener('click', testGpsDistanceHandler);
-  document.getElementById('btnAttCheckIn')?.addEventListener('click', () => submitAttendance('in'));
-  document.getElementById('btnAttCheckOut')?.addEventListener('click', () => submitAttendance('out'));
-  document.getElementById('btnAttOtStart')?.addEventListener('click', () => submitAttendance('ot_start'));
-  document.getElementById('btnAttOtEnd')?.addEventListener('click', () => submitAttendance('ot_end'));
+  document.getElementById('attEmployeeSelect')?.addEventListener('change', () => renderAttendanceModule());
+  document.getElementById('btnTerminalRegAction')?.addEventListener('click', (e) => {
+    const mode = e.currentTarget?.dataset?.mode;
+    if (mode === 'in' || mode === 'out') submitAttendance(mode);
+  });
+  document.getElementById('btnTerminalOtAction')?.addEventListener('click', (e) => {
+    const mode = e.currentTarget?.dataset?.mode;
+    if (mode === 'ot_start' || mode === 'ot_end') submitAttendance(mode);
+  });
   document.getElementById('btnCloseSelfieModal')?.addEventListener('click', () => document.getElementById('modalSelfiePreview')?.classList.add('hidden'));
 
   document.getElementById('btnParseGpsPaste')?.addEventListener('click', () => {
