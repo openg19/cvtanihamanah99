@@ -45,6 +45,20 @@ async function getTcpClient(url) {
   return tcpClientPromise;
 }
 
+function stampPayloadWithServerClock(rawBody) {
+  let obj = rawBody;
+  if (typeof rawBody === 'string') {
+    obj = JSON.parse(rawBody);
+  }
+  if (!obj || typeof obj !== 'object') {
+    throw new Error('Payload JSON tidak valid');
+  }
+  const serverNow = Date.now();
+  obj.updatedAt = serverNow;
+  obj.serverRev = (Number(obj.serverRev) || 0) + 1;
+  return { obj, bodyStr: JSON.stringify(obj), updatedAt: serverNow, serverRev: obj.serverRev };
+}
+
 module.exports = async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
@@ -74,19 +88,19 @@ module.exports = async function handler(req, res) {
         });
         if (!r.ok) return res.status(500).json({ error: `Redis REST GET gagal (${r.status})` });
         const json = await r.json();
-        if (!json || !json.result) return res.status(200).json({ data: null });
+        if (!json || !json.result) return res.status(200).json({ data: null, serverNow: Date.now() });
         const parsed = typeof json.result === 'string' ? JSON.parse(json.result) : json.result;
-        return res.status(200).json({ data: parsed });
+        return res.status(200).json({ data: parsed, updatedAt: parsed.updatedAt || 0, serverRev: parsed.serverRev || 0, serverNow: Date.now() });
       }
       if (req.method === 'POST') {
-        const bodyStr = typeof req.body === 'string' ? req.body : JSON.stringify(req.body);
+        const stamped = stampPayloadWithServerClock(req.body);
         const r = await fetch(base, {
           method: 'POST',
           headers: { Authorization: `Bearer ${restCreds.token}`, 'Content-Type': 'application/json' },
-          body: JSON.stringify(['SET', key, bodyStr])
+          body: JSON.stringify(['SET', key, stamped.bodyStr])
         });
         if (!r.ok) return res.status(500).json({ error: `Redis REST SET gagal (${r.status})` });
-        return res.status(200).json({ ok: true });
+        return res.status(200).json({ ok: true, updatedAt: stamped.updatedAt, serverRev: stamped.serverRev });
       }
     }
 
@@ -95,18 +109,19 @@ module.exports = async function handler(req, res) {
       const client = await getTcpClient(tcpUrl);
       if (req.method === 'GET') {
         const val = await client.get(key);
-        if (!val) return res.status(200).json({ data: null });
-        return res.status(200).json({ data: JSON.parse(val) });
+        if (!val) return res.status(200).json({ data: null, serverNow: Date.now() });
+        const parsed = JSON.parse(val);
+        return res.status(200).json({ data: parsed, updatedAt: parsed.updatedAt || 0, serverRev: parsed.serverRev || 0, serverNow: Date.now() });
       }
       if (req.method === 'POST') {
-        const bodyStr = typeof req.body === 'string' ? req.body : JSON.stringify(req.body);
-        await client.set(key, bodyStr);
-        return res.status(200).json({ ok: true });
+        const stamped = stampPayloadWithServerClock(req.body);
+        await client.set(key, stamped.bodyStr);
+        return res.status(200).json({ ok: true, updatedAt: stamped.updatedAt, serverRev: stamped.serverRev });
       }
     }
 
     return res.status(503).json({
-      error: 'Database Redis belum terhubung di Vercel. Anda tetap bisa pakai tombol Sinkron HP ↔ PC (1 Klik via WA) di menu ☰.'
+      error: 'Database Redis belum terhubung di Vercel.'
     });
   } catch (err) {
     return res.status(500).json({ error: err.message || 'Server error' });
