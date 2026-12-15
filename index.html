@@ -1270,34 +1270,42 @@
             <div class="flex items-center gap-2">
               <span class="w-8 h-8 rounded-xl bg-slate-900 text-white flex items-center justify-center text-sm">🎬</span>
               <div>
-                <h3 class="text-sm sm:text-base font-extrabold text-slate-900">Laporan Upload Video TikTok</h3>
-                <p class="text-[11px] text-slate-500">Kirim link video TikTok yang sudah di-upload hari ini</p>
+                <h3 class="text-sm sm:text-base font-extrabold text-slate-900">Laporan Upload Link Video</h3>
+                <p id="tkRepEmpAutoBadge" class="text-[11px] font-bold text-slate-600">Kirim link TikTok, FB, IG, atau Threads hari ini</p>
               </div>
             </div>
-            <span id="empTiktokTodayCount" class="text-[11px] font-extrabold bg-fuchsia-50 text-fuchsia-700 border border-fuchsia-200 px-2.5 py-1 rounded-full">0 video hari ini</span>
+            <span id="empTiktokTodayCount" class="text-[11px] font-extrabold bg-fuchsia-50 text-fuchsia-700 border border-fuchsia-200 px-2.5 py-1 rounded-full">0 laporan hari ini</span>
           </div>
 
           <form id="formSubmitTiktokVideo" class="space-y-3 text-xs">
+            <div id="tkRepEmpSelectWrap" class="hidden">
+              <label for="tkRepEmpSelect" class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">Nama Karyawan</label>
+              <select id="tkRepEmpSelect" class="w-full rounded-xl bg-slate-50 border border-slate-200 px-3 py-2.5 font-bold text-slate-900"></select>
+            </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <div>
-                <label for="tkRepEmpSelect" class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">Nama Karyawan</label>
-                <select id="tkRepEmpSelect" class="w-full rounded-xl bg-slate-50 border border-slate-200 px-3 py-2.5 font-bold text-slate-900"></select>
+                <label for="tkRepLinkInput" class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-700 mb-1">🎵 Link TikTok</label>
+                <input id="tkRepLinkInput" type="url" placeholder="https://www.tiktok.com/... atau https://vt.tiktok.com/..." class="w-full rounded-xl bg-slate-50 border border-slate-200 px-3 py-2.5 font-mono text-slate-900" />
               </div>
               <div>
-                <label for="tkRepDateInput" class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">Tanggal Upload</label>
-                <input id="tkRepDateInput" type="date" required class="w-full rounded-xl bg-slate-50 border border-slate-200 px-3 py-2.5 font-semibold text-slate-900" />
+                <label for="tkRepLinkFbInput" class="block text-[10px] font-extrabold uppercase tracking-wider text-blue-700 mb-1">📘 Link Facebook (FB)</label>
+                <input id="tkRepLinkFbInput" type="url" placeholder="https://www.facebook.com/... atau https://fb.watch/..." class="w-full rounded-xl bg-slate-50 border border-slate-200 px-3 py-2.5 font-mono text-slate-900" />
               </div>
-            </div>
-            <div>
-              <label for="tkRepLinkInput" class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">Link Video TikTok</label>
-              <input id="tkRepLinkInput" type="url" placeholder="https://www.tiktok.com/@akun/video/... atau https://vt.tiktok.com/..." required class="w-full rounded-xl bg-slate-50 border border-slate-200 px-3.5 py-2.5 font-mono text-slate-900" />
+              <div>
+                <label for="tkRepLinkIgInput" class="block text-[10px] font-extrabold uppercase tracking-wider text-pink-700 mb-1">📸 Link Instagram (IG)</label>
+                <input id="tkRepLinkIgInput" type="url" placeholder="https://www.instagram.com/reel/..." class="w-full rounded-xl bg-slate-50 border border-slate-200 px-3 py-2.5 font-mono text-slate-900" />
+              </div>
+              <div>
+                <label for="tkRepLinkThreadsInput" class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-800 mb-1">🧵 Link Threads</label>
+                <input id="tkRepLinkThreadsInput" type="url" placeholder="https://www.threads.net/..." class="w-full rounded-xl bg-slate-50 border border-slate-200 px-3 py-2.5 font-mono text-slate-900" />
+              </div>
             </div>
             <div>
               <label for="tkRepNoteInput" class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">Judul / Produk yang Dipromosikan (Opsional)</label>
               <input id="tkRepNoteInput" type="text" placeholder="Contoh: Bawang Goreng Premium 250g — Konten Promo" class="w-full rounded-xl bg-slate-50 border border-slate-200 px-3.5 py-2.5 text-slate-900" />
             </div>
             <button type="submit" class="w-full py-3 rounded-xl bg-[#111318] hover:bg-slate-800 text-[#F5B942] font-extrabold text-xs sm:text-sm transition shadow-sm">
-              📤 Kirim Laporan Link Video TikTok
+              📤 Kirim Laporan Link Video
             </button>
           </form>
 
@@ -6717,6 +6725,15 @@
   document.getElementById('btnEmpSwitchAbsensi')?.addEventListener('click', () => setEmployeeSubView('absensi'));
   document.getElementById('btnEmpSwitchVideo')?.addEventListener('click', () => setEmployeeSubView('video'));
 
+  function renderVideoLinksBadges(r) {
+    const pills = [];
+    if (r.url) pills.push(`<a href="${r.url}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-900 hover:bg-slate-700 text-white text-[10px] font-bold">🎵 TikTok ↗</a>`);
+    if (r.urlFb) pills.push(`<a href="${r.urlFb}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-blue-600 hover:bg-blue-700 text-white text-[10px] font-bold">📘 FB ↗</a>`);
+    if (r.urlIg) pills.push(`<a href="${r.urlIg}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-pink-600 hover:bg-pink-700 text-white text-[10px] font-bold">📸 IG ↗</a>`);
+    if (r.urlThreads) pills.push(`<a href="${r.urlThreads}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-700 hover:bg-slate-800 text-white text-[10px] font-bold">🧵 Threads ↗</a>`);
+    return `<div class="flex flex-wrap gap-1.5 mt-1">${pills.join('')}</div>`;
+  }
+
   function renderTiktokReportsModule() {
     if (typeof store === 'undefined' || !store) return;
     ensureTiktokReports(store);
@@ -6724,11 +6741,17 @@
     const empLock = getActiveEmployeeForReport();
     const today = (typeof window.getLocalTodayStr === 'function' ? window.getLocalTodayStr() : (() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; })());
 
-    // 1. Employee submission form selects & today's list
-    const dateEl = document.getElementById('tkRepDateInput');
-    if (dateEl && !dateEl.value) dateEl.value = today;
-
+    // 1. Employee submission form: auto-lock logged-in employee (no dropdown) & auto today (no date input)
+    const empWrap = document.getElementById('tkRepEmpSelectWrap');
+    const empAutoBadge = document.getElementById('tkRepEmpAutoBadge');
     const empSel = document.getElementById('tkRepEmpSelect');
+    if (empLock) {
+      if (empWrap) empWrap.classList.add('hidden');
+      if (empAutoBadge) empAutoBadge.textContent = `👤 ${empLock.name} • Tanggal otomatis (${today})`;
+    } else {
+      if (empWrap) empWrap.classList.remove('hidden');
+      if (empAutoBadge) empAutoBadge.textContent = `Tanggal otomatis hari ini (${today}) • TikTok, FB, IG & Threads`;
+    }
     if (empSel) {
       const prev = empLock ? empLock.id : empSel.value;
       const emps = empLock
@@ -6741,7 +6764,7 @@
     const activeEmpId = empLock ? empLock.id : (empSel?.value || '');
     const myToday = reports.filter(r => r.date === today && (!empLock || r.employeeId === activeEmpId));
     const cntEl = document.getElementById('empTiktokTodayCount');
-    if (cntEl) cntEl.textContent = `${myToday.length} video hari ini`;
+    if (cntEl) cntEl.textContent = `${myToday.length} laporan hari ini`;
 
     const recentEl = document.getElementById('empTiktokRecentList');
     if (recentEl) {
@@ -6753,8 +6776,8 @@
         recentEl.innerHTML = `<div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Laporan Terakhir Terkirim</div>` +
           latest.map(r => `<div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-2 text-xs">
               <div class="min-w-0">
-                <div class="font-bold text-slate-900 truncate">${r.note || 'Video TikTok'} <span class="font-normal text-slate-500">• ${r.employeeName || 'Karyawan'}</span></div>
-                <a href="${r.url}" target="_blank" rel="noopener noreferrer" class="text-[11px] text-sky-700 hover:underline font-mono truncate block">${r.url}</a>
+                <div class="font-bold text-slate-900 truncate">${r.note || 'Video Konten'} <span class="font-normal text-slate-500">• ${r.employeeName || 'Karyawan'}</span></div>
+                ${renderVideoLinksBadges(r)}
               </div>
               <div class="text-right shrink-0">
                 <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-800">✓ Masuk</span>
@@ -6808,21 +6831,21 @@
         byEmp.set(k, (byEmp.get(k) || 0) + 1);
       });
       chipsEl.innerHTML = [...byEmp.entries()].map(([name, cnt]) =>
-        `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 border border-slate-200 text-slate-800 font-bold"><span>🎬</span> ${name}: <strong class="text-slate-950">${cnt} video</strong></span>`
+        `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 border border-slate-200 text-slate-800 font-bold"><span>🎬</span> ${name}: <strong class="text-slate-950">${cnt} laporan</strong></span>`
       ).join('');
     }
 
     const tbody = document.getElementById('tkAdminReportsBody');
     if (tbody) {
       if (filtered.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="4" class="py-8 text-center text-slate-400">Belum ada laporan link video TikTok dari karyawan.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="4" class="py-8 text-center text-slate-400">Belum ada laporan link video dari karyawan.</td></tr>`;
       } else {
         tbody.innerHTML = filtered.slice().reverse().map(r => `<tr>
             <td class="py-2.5 px-3.5 font-mono text-[11px]"><div class="font-bold text-slate-900">${r.date || '-'}</div><div class="text-slate-400">${r.time || ''}</div></td>
             <td class="py-2.5 px-2.5 font-bold text-slate-900">${r.employeeName || 'Karyawan'}</td>
             <td class="py-2.5 px-2.5">
-              <div class="font-semibold text-slate-800">${r.note || 'Video Promosi TikTok'}</div>
-              <a href="${r.url}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-[11px] font-bold text-sky-700 hover:text-sky-900 hover:underline mt-0.5">🔗 Buka Video ↗ <span class="font-mono font-normal text-slate-400 max-w-[220px] truncate">${r.url}</span></a>
+              <div class="font-semibold text-slate-800">${r.note || 'Video Promosi Konten'}</div>
+              ${renderVideoLinksBadges(r)}
             </td>
             <td class="py-2.5 px-3.5 text-right whitespace-nowrap">
               <button type="button" data-tk-del="${r.id}" class="px-2 py-1 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 font-bold text-xs">✕</button>
@@ -6864,11 +6887,22 @@
     const sel = document.getElementById('tkRepEmpSelect');
     const empId = empLock ? empLock.id : (sel?.value || 'emp_1');
     const empName = empLock ? empLock.name : (sel?.options[sel.selectedIndex]?.text || 'Karyawan');
-    const date = document.getElementById('tkRepDateInput')?.value || (typeof window.getLocalTodayStr === 'function' ? window.getLocalTodayStr() : (() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; })());
-    const rawUrl = (document.getElementById('tkRepLinkInput')?.value || '').trim();
+    const _d = new Date();
+    const date = `${_d.getFullYear()}-${String(_d.getMonth() + 1).padStart(2, '0')}-${String(_d.getDate()).padStart(2, '0')}`;
+    const normUrl = (id) => {
+      const raw = (document.getElementById(id)?.value || '').trim();
+      if (!raw) return '';
+      return /^https?:\/\//i.test(raw) ? raw : ('https://' + raw);
+    };
+    const url = normUrl('tkRepLinkInput');
+    const urlFb = normUrl('tkRepLinkFbInput');
+    const urlIg = normUrl('tkRepLinkIgInput');
+    const urlThreads = normUrl('tkRepLinkThreadsInput');
     const note = (document.getElementById('tkRepNoteInput')?.value || '').trim();
-    if (!rawUrl) return;
-    const url = /^https?:\/\//i.test(rawUrl) ? rawUrl : ('https://' + rawUrl);
+    if (!url && !urlFb && !urlIg && !urlThreads) {
+      if (typeof showToast === 'function') showToast('Isi minimal 1 link video (TikTok, FB, IG, atau Threads).', '⚠️');
+      return;
+    }
 
     store.tiktokVideoReports.push({
       id: 'tkv_' + Date.now(),
@@ -6877,14 +6911,17 @@
       date,
       time: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }),
       url,
+      urlFb,
+      urlIg,
+      urlThreads,
       note
     });
-    const linkEl = document.getElementById('tkRepLinkInput');
-    const noteEl = document.getElementById('tkRepNoteInput');
-    if (linkEl) linkEl.value = '';
-    if (noteEl) noteEl.value = '';
+    ['tkRepLinkInput', 'tkRepLinkFbInput', 'tkRepLinkIgInput', 'tkRepLinkThreadsInput', 'tkRepNoteInput'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.value = '';
+    });
     await persistTiktokAndRender();
-    if (typeof showToast === 'function') showToast('Link video TikTok langsung masuk ke aplikasi Admin!', '🎬');
+    if (typeof showToast === 'function') showToast('Laporan link video langsung masuk ke aplikasi Admin!', '🎬');
   });
 
   ['tkAdminEmpFilter', 'tkAdminFromDate', 'tkAdminToDate'].forEach(id => {
@@ -6893,12 +6930,12 @@
 
   document.getElementById('btnExportTiktokReportsCsv')?.addEventListener('click', () => {
     ensureTiktokReports(store);
-    const rows = [['Tanggal','Jam','Karyawan','Judul/Produk','Link Video TikTok']];
-    store.tiktokVideoReports.forEach(r => rows.push([r.date, r.time||'', r.employeeName, r.note||'', r.url]));
+    const rows = [['Tanggal','Jam','Karyawan','Judul/Produk','Link TikTok','Link FB','Link IG','Link Threads']];
+    store.tiktokVideoReports.forEach(r => rows.push([r.date, r.time||'', r.employeeName, r.note||'', r.url||'', r.urlFb||'', r.urlIg||'', r.urlThreads||'']));
     const csv = rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob); const a = document.createElement('a');
-    a.href = url; a.download = `Laporan_TikTok_RENG_TANIH_99_${new Date().toISOString().slice(0,10)}.csv`; a.click(); URL.revokeObjectURL(url);
+    a.href = url; a.download = `Laporan_Video_RENG_TANIH_99_${new Date().toISOString().slice(0,10)}.csv`; a.click(); URL.revokeObjectURL(url);
   });
 
   async function initStandaloneVideoFormMode() {
