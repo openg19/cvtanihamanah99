@@ -5065,12 +5065,14 @@
     const otRate = Number(cfg.overtimeRate || 15000);
     const lateRate = Number.isFinite(Number(cfg.latePenaltyPerMin)) ? Number(cfg.latePenaltyPerMin) : Math.round(hrRate / 60);
 
-    const maxShiftHours = Math.max(1, (endM > startM ? (endM - startM) : 600) / 60);
+    // Jam kerja aktual dihitung penuh (datang lebih awal & pulang lebih akhir tetap dibayar).
+    // Patokan jam masuk (workStartTime) hanya dipakai untuk menghitung potongan keterlambatan (tanpa double-potong).
     let regHours = 0;
     let baseShiftHours = 0;
     if (inM !== null && outM !== null && outM > inM) {
-      regHours = Math.max(0, Math.min(maxShiftHours, (Math.min(outM, endM) - Math.max(inM, startM)) / 60));
-      baseShiftHours = Math.max(regHours, Math.min(maxShiftHours, (Math.min(outM, endM) - startM) / 60));
+      regHours = Math.max(0, (outM - inM) / 60);
+      const effectiveStartM = Math.min(inM, startM);
+      baseShiftHours = Math.max(regHours, (outM - effectiveStartM) / 60);
     } else if (log.checkIn) {
       regHours = 1;
       baseShiftHours = 1;
@@ -5937,7 +5939,7 @@
     ensureAttendanceState(store);
     const cfg = store.attendanceConfig;
     const rows = [['Tanggal','Karyawan','Masuk','Pulang','Telat(Menit)','Mulai Lembur','Selesai Lembur','Jam Kerja','Jam Lembur','Estimasi Gaji','Status','GPS','Jarak(m)']];
-    store.attendanceLogs.forEach(l => { const p = computeLogPay(l, cfg); rows.push([l.date, l.employeeName, l.checkIn, l.checkOut, p.lateMinutes, l.otStart||'', l.otEnd||'', p.regHours, p.otHours, p.total, l.status, l.gpsStatus, l.distanceMeters ?? '']); });
+    store.attendanceLogs.forEach(l => { const p = computeLogPay(l, getEmpWorkCfg(l.employeeId, cfg)); rows.push([l.date, l.employeeName, l.checkIn, l.checkOut, p.lateMinutes, l.otStart||'', l.otEnd||'', p.regHours, p.otHours, p.total, l.status, l.gpsStatus, l.distanceMeters ?? '']); });
     const csv = rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob); const a = document.createElement('a');
