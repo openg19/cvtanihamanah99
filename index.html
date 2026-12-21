@@ -8,10 +8,10 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="RENG TANIH 99" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <link rel="manifest" href="/manifest.json?v=23" />
-  <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png?v=23" />
-  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=23" />
-  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=23" />
+  <link rel="manifest" href="/manifest.json?v=25" />
+  <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png?v=25" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=25" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=25" />
   <title>RENG TANIH 99 — Executive ERP</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
@@ -3576,7 +3576,7 @@
           <td class="py-2.5 px-3 text-center whitespace-nowrap">
             <button type="button" data-print-tx-nota="${tx.id}" class="text-slate-700 hover:text-slate-950 font-bold text-xs px-2 py-1 rounded hover:bg-slate-100 transition mr-1" title="Cetak Nota A6 / 80mm">🖨️ Nota</button>
             <button type="button" data-edit-tx="${tx.id}" class="text-amber-700 hover:text-amber-900 font-bold text-xs px-2 py-1 rounded hover:bg-amber-50 transition mr-1">✏️ Edit</button>
-            <button type="button" data-delete-tx="${tx.id}" class="text-rose-600 hover:text-rose-800 font-bold text-xs px-2 py-1 rounded hover:bg-rose-50 transition">Hapus</button>
+            <button type="button" data-delete-tx="${tx.id || ''}" data-delete-tx-fallback="${tx.date}|${tx.amount}|${tx.type}" class="text-rose-600 hover:text-rose-800 font-bold text-xs px-2 py-1 rounded hover:bg-rose-50 border border-rose-200/70 transition">🗑️ Hapus</button>
           </td>
         `;
         tbody.appendChild(tr);
@@ -3672,8 +3672,8 @@
                   <div class="flex flex-wrap items-center gap-1.5">
                     ${originBadge}
                     <span class="font-mono text-[10px] text-slate-500">${x.date || '-'}</span>
-                    ${(!lunas && x.dueDate) ? (x.dueDate <= todayStr ? `<span class="text-[10px] font-extrabold bg-rose-100 text-rose-800 px-1.5 py-0.5 rounded">🔴 Jatuh Tempo: ${x.dueDate}</span>` : `<span class="text-[10px] font-bold bg-amber-100 text-amber-900 px-1.5 py-0.5 rounded">🗓️ Tempo: ${x.dueDate}</span>`) : ''}
-                    ${x.lastRemindedDate === todayStr ? '<span class="text-[9px] font-bold bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded">✓ WA Terkirim</span>' : ''}
+                    ${(!lunas && x.dueDate) ? (x.dueDate <= getLocalTodayStr() ? `<span class="text-[10px] font-extrabold bg-rose-100 text-rose-800 px-1.5 py-0.5 rounded">🔴 Jatuh Tempo: ${x.dueDate}</span>` : `<span class="text-[10px] font-bold bg-amber-100 text-amber-900 px-1.5 py-0.5 rounded">🗓️ Tempo: ${x.dueDate}</span>`) : ''}
+                    ${x.lastRemindedDate === getLocalTodayStr() ? '<span class="text-[9px] font-bold bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded">✓ WA Terkirim</span>' : ''}
                     ${lunas ? '<span class="text-[10px] font-extrabold bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded">✓ LUNAS</span>' : ''}
                   </div>
                   <div class="text-slate-700 font-semibold">${x.description || '-'}</div>
@@ -4161,15 +4161,21 @@
           linkedId
         });
 
-        saveStore();
-        renderAll();
+        // Kosongkan semua kolom input langsung agar tidak ter-input ulang (anti double-input)
+        ['txAmount', 'txParty', 'txNote', 'txPhone', 'txDueDate'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.value = '';
+        });
+        const dpEl = document.getElementById('txDpAmount');
+        if (dpEl) dpEl.value = 0;
+        if (document.activeElement && typeof document.activeElement.blur === 'function') document.activeElement.blur();
+        const subBtn = e.target.querySelector('button[type="submit"]');
+        if (subBtn) { subBtn.disabled = true; setTimeout(() => { subBtn.disabled = false; }, 700); }
 
-        document.getElementById('txAmount').value = '';
-        document.getElementById('txDpAmount').value = 0;
-        document.getElementById('txParty').value = '';
-        document.getElementById('txNote').value = ''; if (document.getElementById('txPhone')) document.getElementById('txPhone').value = ''; if (document.getElementById('txDueDate')) document.getElementById('txDueDate').value = '';
+        saveStore();
+        try { renderAll(); } catch (err) { console.error(err); }
         updateDpPreview();
-        showToast('Transaksi disimpan & laba otomatis diperbarui!');
+        showToast('Transaksi disimpan & kolom otomatis dikosongkan!', '✅');
       });
 
       const closeEditTxModal = () => document.getElementById('modalEditTx').classList.add('hidden');
@@ -4254,8 +4260,25 @@
         if (!btn) return;
         const appState = getActivePeriod();
         const txId = btn.getAttribute('data-delete-tx');
-        const idx = appState.transactions.findIndex(t => t.id === txId);
+        let idx = txId ? appState.transactions.findIndex(t => String(t.id) === String(txId)) : -1;
+        if (idx === -1) {
+          const fb = btn.getAttribute('data-delete-tx-fallback') || '';
+          idx = appState.transactions.findIndex(t => `${t.date}|${t.amount}|${t.type}` === fb);
+        }
         if (idx === -1) return;
+        if (btn.dataset.confirmDelete !== '1') {
+          btn.dataset.confirmDelete = '1';
+          btn.textContent = 'Yakin Hapus?';
+          btn.classList.add('bg-rose-600', 'text-white');
+          setTimeout(() => {
+            if (btn.isConnected && btn.dataset.confirmDelete === '1') {
+              btn.dataset.confirmDelete = '0';
+              btn.textContent = '🗑️ Hapus';
+              btn.classList.remove('bg-rose-600', 'text-white');
+            }
+          }, 3500);
+          return;
+        }
 
         const tx = appState.transactions[idx];
         if (tx.type === 'COLLECT_RECEIVABLE' && tx.linkedId) {
