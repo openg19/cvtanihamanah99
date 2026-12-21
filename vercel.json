@@ -2,6 +2,12 @@
   "version": 2,
   "name": "cv-tanih-amanah99",
   "cleanUrls": true,
+  "crons": [
+    {
+      "path": "/api/wa-auto-remind",
+      "schedule": "0 1 * * *"
+    }
+  ],
   "headers": [
     {
       "source": "/sw.js",

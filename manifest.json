@@ -1,25 +1,31 @@
 {
   "name": "RENG TANIH 99 — Executive ERP",
   "short_name": "RENG TANIH 99",
-  "description": "Sistem Manajemen Keuangan, Kas, Stok, Bon Hutang & Piutang Produksi Bawang Goreng CV TANIH AMANAH99",
+  "description": "Sistem Manajemen Keuangan, Absensi, Gaji, Piutang & TikTok Shop CV TANIH AMANAH99",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait-primary",
-  "background_color": "#020617",
+  "background_color": "#111318",
   "theme_color": "#111318",
   "icons": [
     {
-      "src": "/icon-192.png",
+      "src": "/icon-192.png?v=22",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     },
     {
-      "src": "/icon-512.png",
+      "src": "/icon-512.png?v=22",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-maskable-512.png?v=22",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }

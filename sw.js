@@ -1,4 +1,4 @@
-const CACHE_NAME = 'reng-tanih-99-vercel-v18';
+const CACHE_NAME = 'reng-tanih-99-vercel-v22';
 const ASSETS = ['/', '/index.html', '/manifest.json', '/icon-192.png', '/icon-512.png'];
 
 self.addEventListener('install', event => {

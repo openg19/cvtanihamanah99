@@ -3,10 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#F6F4EE" />
+  <meta name="theme-color" content="#111318" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="RENG TANIH 99" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="/manifest.json?v=22" />
+  <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png?v=22" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=22" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=22" />
   <title>RENG TANIH 99 — Executive ERP</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
@@ -624,6 +629,60 @@
 
     <!-- TAB 1: DASHBOARD & TRANSAKSI -->
     <section id="tab-dashboard" class="tab-panel space-y-5">
+      <!-- Antrean Nota Bot CS WhatsApp (Butuh Persetujuan, Edit & Hapus sebelum masuk buku) -->
+      <div id="waInboxQueueCard" class="lux-card p-4 sm:p-5 space-y-3 border-emerald-200/80">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div class="flex items-center gap-2.5">
+            <span class="w-9 h-9 rounded-2xl bg-emerald-600 text-white flex items-center justify-center text-base shadow-sm shrink-0">🤖</span>
+            <div>
+              <div class="flex items-center gap-2">
+                <h2 class="text-sm sm:text-base font-extrabold text-slate-900">Antrean Nota Bot CS WhatsApp</h2>
+                <span id="waInboxPendingBadge" class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-100 text-amber-900 border border-amber-300">0 Menunggu</span>
+              </div>
+              <p class="text-[11px] text-slate-500">Nota pemasukan/pengeluaran dari WA masuk ke sini dulu — klik <strong>Setujui</strong> untuk masuk ke Buku Kas & Laba-Rugi.</p>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="btnToggleWaSettings" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition">⚙️ Pengaturan Bot WA & Auto-Tagih</button>
+          </div>
+        </div>
+
+        <!-- Panel Pengaturan Bot CS WA, Webhook & Simulasi -->
+        <div id="waSettingsPanel" class="hidden rounded-2xl bg-slate-50 border border-slate-200 p-3.5 space-y-3 text-xs">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="waWebhookUrlReadonly" class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">URL Webhook Bot CS WA (Tempel di Fonnte / Wablas)</label>
+              <div class="flex gap-1.5">
+                <input id="waWebhookUrlReadonly" type="text" readonly value="https://cvtanihamanah99.vercel.app/api/wa-bot-webhook" class="flex-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-mono text-[11px] text-slate-700" />
+                <button type="button" id="btnCopyWaWebhook" class="px-2.5 py-1.5 rounded-lg bg-slate-900 text-amber-300 font-bold shrink-0">Salin</button>
+              </div>
+            </div>
+            <div>
+              <label for="waFonnteTokenInput" class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">Token WA Gateway (Fonnte API Token)</label>
+              <input id="waFonnteTokenInput" type="password" placeholder="Masukkan token Fonnte untuk Auto-Tagih & Balas Bot WA" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs" />
+            </div>
+            <div>
+              <label for="waBankInfoInput" class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">Info Rekening Transfer (Untuk Nota & Auto-Tagih WA)</label>
+              <input id="waBankInfoInput" type="text" placeholder="Contoh: BCA 1234567890 a.n CV Tanih Amanah99" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs" />
+            </div>
+            <div class="flex items-end justify-between gap-2">
+              <label class="inline-flex items-center gap-2 font-bold text-slate-700 cursor-pointer">
+                <input id="waAutoRemindToggle" type="checkbox" checked class="w-4 h-4 rounded accent-emerald-600" />
+                <span>Aktifkan Auto-Tagih Jatuh Tempo (Tiap 08:00 WIB)</span>
+              </label>
+              <button type="button" id="btnSaveWaConfig" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold shrink-0">💾 Simpan</button>
+            </div>
+          </div>
+          <!-- Simulasi Cepat Nota WA (Untuk Uji Coba Langsung) -->
+          <div class="pt-2.5 border-t border-slate-200 flex flex-col sm:flex-row gap-2">
+            <input id="waSimInput" type="text" placeholder="Tes Bot WA: misal 'Keluar beli bawang mentah 50kg Pak Budi 1.250.000' atau 'Masuk jual bawang Bu Siti 450rb'" class="flex-1 rounded-lg border border-emerald-300 bg-white px-3 py-1.5 text-xs" />
+            <button type="button" id="btnSimWaReceipt" class="px-3.5 py-1.5 rounded-lg bg-[#111318] hover:bg-slate-800 text-[#F5B942] font-extrabold shrink-0">🧪 Simulasi Kirim Nota WA</button>
+          </div>
+        </div>
+
+        <!-- Daftar Antrean Nota WA -->
+        <div id="waInboxList" class="space-y-2"></div>
+      </div>
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
 
         <!-- Left Form: Input Transaksi (5 cols) -->
@@ -714,6 +773,17 @@
                   <option value="Pelunasan Piutang/Hutang">Pelunasan Piutang / Hutang</option>
                   <option value="Lainnya / Operasional">Lainnya / Operasional</option>
                 </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div>
+                <label for="txPhone" class="block text-xs font-bold text-slate-700 mb-1">No. WA Mitra (Opsional / Auto-Tagih)</label>
+                <input id="txPhone" type="tel" placeholder="0812xxxxxxxx" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs sm:text-sm" />
+              </div>
+              <div>
+                <label for="txDueDate" class="block text-xs font-bold text-slate-700 mb-1">Jatuh Tempo (Opsional / Piutang)</label>
+                <input id="txDueDate" type="date" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs sm:text-sm" />
               </div>
             </div>
 
@@ -901,6 +971,7 @@
                 <th class="py-2.5 px-3">Mitra</th>
                 <th class="py-2.5 px-3">Keterangan</th>
                 <th class="py-2.5 px-3 text-right">Nominal</th>
+                <th class="py-2.5 px-3 text-right text-blue-700">Sisa Saldo</th>
                 <th class="py-2.5 px-3">Kas</th>
                 <th class="py-2.5 px-3">Laba</th>
                 <th class="py-2.5 px-3 text-center">Aksi</th>
@@ -921,7 +992,10 @@
           <input id="debtSearchInput" type="search" placeholder="Cari nama pelanggan atau supplier..." class="w-full rounded-2xl bg-[#FAF9F5] border border-stone-200 pl-10 pr-10 py-2.5 text-sm font-semibold text-[#0C1F1A]" />
           <button id="btnClearDebtSearch" type="button" class="hidden absolute right-3 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-stone-200 hover:bg-stone-300 text-stone-700 text-xs font-bold flex items-center justify-center" aria-label="Hapus Pencarian">✕</button>
         </div>
-        <div id="debtSearchCount" class="text-xs font-bold text-stone-500 shrink-0 px-1">Menampilkan semua nama</div>
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <div id="debtSearchCount" class="text-xs font-bold text-stone-500 px-1">Menampilkan semua nama</div>
+          <button type="button" id="btnRunAutoWaRemind" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm transition">🚀 Kirim Auto-Tagih WA Jatuh Tempo</button>
+        </div>
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
@@ -945,6 +1019,10 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
               <input id="qaRecParty" type="text" placeholder="Nama Pelanggan / Agen" required class="rounded-lg border border-teal-300 bg-white px-2.5 py-1.5 text-xs font-semibold" />
               <input id="qaRecDesc" type="text" placeholder="Keterangan Nota / Barang" required class="rounded-lg border border-teal-300 bg-white px-2.5 py-1.5 text-xs" />
+              <input id="qaRecPhone" type="tel" placeholder="No. WA Pelanggan (0812... untuk Auto-Tagih)" class="rounded-lg border border-teal-300 bg-white px-2.5 py-1.5 text-xs" />
+              <div>
+                <input id="qaRecDueDate" type="date" title="Tanggal Jatuh Tempo" class="w-full rounded-lg border border-teal-300 bg-white px-2.5 py-1.5 text-xs" />
+              </div>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
               <div>
@@ -1134,7 +1212,7 @@
             <button type="button" id="btnLockCurrentGps" class="px-3 py-1.5 rounded-lg bg-amber-600 text-white font-bold hover:bg-amber-700 shrink-0">📌 Kunci Lokasi Toko</button>
           </div>
 
-          <!-- Pilihan Karyawan (Khusus Admin) & Mode Absensi (Hadir / Izin / Sakit) -->
+          <!-- Pilihan Karyawan (Khusus Admin), Shift TikTok Shop & Mode Absensi -->
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div id="attEmpSelectWrap">
               <label for="attEmployeeSelect" class="block text-[11px] font-bold text-slate-600 mb-1">Karyawan</label>
@@ -1146,6 +1224,15 @@
                 <option value="Hadir">Hadir (Kerja / Lembur)</option>
                 <option value="Izin">Ajukan Izin (Butuh Persetujuan Admin)</option>
                 <option value="Sakit">Ajukan Sakit (Butuh Persetujuan Admin)</option>
+              </select>
+            </div>
+            <div id="attShiftSelectWrap" class="hidden sm:col-span-2 rounded-xl border border-fuchsia-200 bg-fuchsia-50/70 p-2.5">
+              <label for="attShiftSelect" class="block text-[11px] font-extrabold text-fuchsia-800 mb-1">🎬 Pilih Shift Divisi TikTok Shop</label>
+              <select id="attShiftSelect" class="w-full rounded-xl border border-fuchsia-300 bg-white px-3 py-2 text-xs sm:text-sm font-bold text-slate-900">
+                <option value="shift1">Shift 1 • Pagi (07:00 - 15:00)</option>
+                <option value="shift2">Shift 2 • Siang (14:00 - 22:00)</option>
+                <option value="shift3">Shift 3 • Malam (21:00 - 05:00)</option>
+                <option value="custom">Jadwal Pribadi (Sesuai Pengaturan Admin)</option>
               </select>
             </div>
           </div>
@@ -1250,9 +1337,19 @@
                 <input type="text" id="empUserInput" placeholder="Username" class="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs" />
                 <input type="text" id="empPassInput" placeholder="Password" class="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs" />
               </div>
-              <div class="grid grid-cols-2 sm:grid-cols-6 gap-2 items-end">
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 items-end">
+                <div>
+                  <label for="empDivisionInput" class="block text-[10px] font-bold text-fuchsia-700 mb-0.5">Divisi</label>
+                  <select id="empDivisionInput" class="w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs font-bold">
+                    <option value="produksi">🏭 Produksi / Umum</option>
+                    <option value="tiktok_shop">🎬 Divisi TikTok Shop</option>
+                  </select>
+                </div>
+                <div><label for="empMonthlyBaseInput" class="block text-[10px] font-bold text-fuchsia-700 mb-0.5">Gaji Pokok/Bln (TikTok)</label><input type="number" min="0" step="50000" id="empMonthlyBaseInput" placeholder="0 (khusus TikTok)" class="w-full rounded-lg border border-fuchsia-200 bg-fuchsia-50/30 px-2 py-1.5 text-xs font-bold" /></div>
                 <div><label for="empWorkStartInput" class="block text-[10px] font-bold text-slate-500 mb-0.5">Jam Masuk</label><input type="time" id="empWorkStartInput" value="07:00" class="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-xs" /></div>
                 <div><label for="empWorkEndInput" class="block text-[10px] font-bold text-slate-500 mb-0.5">Jam Pulang</label><input type="time" id="empWorkEndInput" value="17:00" class="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-xs" /></div>
+              </div>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 items-end">
                 <div><label for="empHourlyRateInput" class="block text-[10px] font-bold text-slate-500 mb-0.5">Gaji Rp/Jam</label><input type="number" min="0" step="500" id="empHourlyRateInput" placeholder="9000" class="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-xs" /></div>
                 <div><label for="empOvertimeRateInput" class="block text-[10px] font-bold text-slate-500 mb-0.5">Lembur Rp/Jam</label><input type="number" min="0" step="500" id="empOvertimeRateInput" placeholder="15000" class="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-xs" /></div>
                 <div><label for="empLatePenaltyInput" class="block text-[10px] font-bold text-rose-600 mb-0.5">Pot. Telat/Mnt</label><input type="number" min="0" step="50" id="empLatePenaltyInput" placeholder="150" class="w-full rounded-lg border border-rose-200 px-2 py-1.5 text-xs" /></div>
@@ -1443,6 +1540,8 @@
                 <thead>
                   <tr class="bg-stone-50 text-[10px] uppercase tracking-wider text-stone-500 border-b border-stone-200">
                     <th class="py-2 px-3">Karyawan</th>
+                    <th class="py-2 px-2 text-fuchsia-700">Divisi</th>
+                    <th class="py-2 px-2 text-fuchsia-700">Gaji Pokok/Bln</th>
                     <th class="py-2 px-2">Jam Masuk</th>
                     <th class="py-2 px-2">Jam Pulang</th>
                     <th class="py-2 px-2">Gaji Rp/Jam</th>
@@ -1467,10 +1566,12 @@
                 <th class="py-3 px-2 text-right">Hari</th>
                 <th class="py-3 px-2 text-right">Telat</th>
                 <th class="py-3 px-2 text-right">Jam Reg / OT</th>
-                <th class="py-3 px-2 text-right">Gaji Reg</th>
+                <th class="py-3 px-2 text-right">Gaji Pokok/Reg</th>
                 <th class="py-3 px-2 text-right text-rose-700">Pot. Telat</th>
                 <th class="py-3 px-2 text-right">Lembur</th>
-                <th class="py-3 px-3.5 text-right">Gaji Bersih</th>
+                <th class="py-3 px-2 text-right text-emerald-700">Bonus Manual</th>
+                <th class="py-3 px-3 text-right">Gaji Bersih</th>
+                <th class="py-3 px-2.5 text-center">Slip A6</th>
               </tr>
             </thead>
             <tbody id="payrollSummaryBody" class="divide-y divide-stone-100"></tbody>
@@ -1483,7 +1584,9 @@
                 <td id="payrollTotReg" class="py-3 px-2 text-right">Rp 0</td>
                 <td id="payrollTotLateDed" class="py-3 px-2 text-right text-rose-700">-Rp 0</td>
                 <td id="payrollTotOt" class="py-3 px-2 text-right text-amber-800">Rp 0</td>
-                <td id="payrollTotAll" class="py-3 px-3.5 text-right text-emerald-800">Rp 0</td>
+                <td id="payrollTotBonus" class="py-3 px-2 text-right text-emerald-700">Rp 0</td>
+                <td id="payrollTotAll" class="py-3 px-3 text-right text-emerald-800">Rp 0</td>
+                <td class="py-3 px-2.5 text-center text-[10px] text-stone-400">A6</td>
               </tr>
             </tfoot>
           </table>
@@ -1909,6 +2012,50 @@
         <!-- Rekap Jumlah Video Per Karyawan -->
         <div id="tkAdminPerEmpChips" class="flex flex-wrap gap-2 text-xs"></div>
 
+        <!-- Target Konten & Komisi Tim TikTok Shop -->
+        <div id="tiktokTargetCommissionCard" class="rounded-2xl border border-fuchsia-200 bg-fuchsia-50/40 p-4 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h3 class="text-xs sm:text-sm font-extrabold text-fuchsia-950">🎯 Target Konten & Komisi Tim TikTok Shop</h3>
+              <p class="text-[11px] text-fuchsia-800/80">Hitung bonus target video & komisi % omzet live/shop per karyawan, lalu tarik otomatis ke kolom Bonus Gaji.</p>
+            </div>
+            <button type="button" id="btnSyncCommissionToBonus" class="px-3.5 py-2 rounded-xl bg-fuchsia-700 hover:bg-fuchsia-800 text-white text-xs font-extrabold shadow-sm shrink-0 transition">💸 Tarik Komisi ke Bonus Gaji</button>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+            <div>
+              <label for="tkTargetVideosInput" class="block text-[10px] font-bold text-fuchsia-900 mb-0.5">Target Video / Bln</label>
+              <input id="tkTargetVideosInput" type="number" min="1" value="30" class="w-full rounded-lg border border-fuchsia-200 bg-white px-2.5 py-1.5 font-bold" />
+            </div>
+            <div>
+              <label for="tkBonusPerVideoInput" class="block text-[10px] font-bold text-fuchsia-900 mb-0.5">Bonus / Video (Rp)</label>
+              <input id="tkBonusPerVideoInput" type="number" min="0" step="1000" value="5000" class="w-full rounded-lg border border-fuchsia-200 bg-white px-2.5 py-1.5 font-bold" />
+            </div>
+            <div>
+              <label for="tkBonusHitTargetInput" class="block text-[10px] font-bold text-fuchsia-900 mb-0.5">Bonus Capai Target (Rp)</label>
+              <input id="tkBonusHitTargetInput" type="number" min="0" step="25000" value="100000" class="w-full rounded-lg border border-fuchsia-200 bg-white px-2.5 py-1.5 font-bold" />
+            </div>
+            <div>
+              <label for="tkOmzetCommPctInput" class="block text-[10px] font-bold text-fuchsia-900 mb-0.5">Komisi Omzet (%)</label>
+              <input id="tkOmzetCommPctInput" type="number" min="0" max="100" step="0.5" value="2" class="w-full rounded-lg border border-fuchsia-200 bg-white px-2.5 py-1.5 font-bold" />
+            </div>
+          </div>
+          <div class="overflow-x-auto rounded-xl border border-fuchsia-200 bg-white">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-fuchsia-50 text-[10px] uppercase tracking-wider text-fuchsia-900 border-b border-fuchsia-200">
+                  <th class="py-2 px-3">Karyawan</th>
+                  <th class="py-2 px-2">Progres Video</th>
+                  <th class="py-2 px-2 text-right">Omzet Live/Shop (Rp)</th>
+                  <th class="py-2 px-2 text-right">Bonus Video</th>
+                  <th class="py-2 px-2 text-right">Komisi Omzet</th>
+                  <th class="py-2 px-3 text-right">Total Komisi</th>
+                </tr>
+              </thead>
+              <tbody id="tkCommissionTableBody" class="divide-y divide-fuchsia-100"></tbody>
+            </table>
+          </div>
+        </div>
+
         <!-- Tabel Hasil Laporan Video -->
         <div class="overflow-x-auto rounded-2xl border border-slate-200/80">
           <table class="w-full text-left border-collapse text-xs">
@@ -1927,6 +2074,56 @@
     </section>
 
     <!-- Modal Preview Selfie Absensi -->
+    <!-- Modal Pratinjau & Cetak Slip Gaji Thermal (A6 105×148mm & Struk 80mm) -->
+    <div id="modalSlipGajiA6" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-3 overflow-y-auto">
+      <div class="bg-white rounded-3xl max-w-md w-full overflow-hidden shadow-2xl border border-slate-200 my-auto">
+        <div class="px-4 py-3 bg-[#111318] text-white flex items-center justify-between gap-2">
+          <div>
+            <div class="text-xs font-extrabold text-[#F5B942]">🖨️ Slip Gaji Bluetooth Thermal</div>
+            <div class="text-[10px] text-slate-300">Pilih ukuran kertas A6 (105×148mm) atau Struk 80mm</div>
+          </div>
+          <button type="button" id="btnCloseSlipA6Modal" class="w-8 h-8 rounded-full bg-white/10 hover:bg-rose-600 text-white font-bold text-sm transition">✕</button>
+        </div>
+        <div class="px-4 pt-3 bg-slate-100 flex items-center justify-center gap-2">
+          <button type="button" id="btnSlipPaperA6" class="px-3 py-1 rounded-full text-xs font-extrabold bg-[#111318] text-[#F5B942] shadow-sm">📄 Kertas A6 (105mm)</button>
+          <button type="button" id="btnSlipPaper80" class="px-3 py-1 rounded-full text-xs font-extrabold bg-white text-slate-700 border border-slate-300">🧾 Struk 80mm</button>
+        </div>
+        <div class="p-4 bg-slate-100 flex justify-center">
+          <div id="slipGajiA6Preview" class="bg-white text-black font-mono w-full max-w-[340px] border-2 border-dashed border-slate-400 rounded-xl p-4 shadow-inner text-[11px] leading-relaxed transition-all"></div>
+        </div>
+        <div class="p-3.5 bg-white border-t border-slate-200 grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <button type="button" id="btnPrintSlipA6" class="py-2.5 px-3 rounded-xl bg-[#0B2E25] hover:bg-[#134638] text-amber-200 text-xs font-extrabold transition shadow-sm">🖨️ Cetak</button>
+          <button type="button" id="btnBtDirectSlipA6" class="py-2.5 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold transition shadow-sm">📶 Bluetooth BLE</button>
+          <button type="button" id="btnSaveSlipA6Png" class="py-2.5 px-3 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-950 text-xs font-extrabold transition shadow-sm">🖼️ Simpan PNG</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal Cetak Nota Penjualan & Tagihan Piutang Thermal (A6 & 80mm) -->
+    <div id="modalNotaThermal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-3 overflow-y-auto">
+      <div class="bg-white rounded-3xl max-w-md w-full overflow-hidden shadow-2xl border border-slate-200 my-auto">
+        <div class="px-4 py-3 bg-[#111318] text-white flex items-center justify-between gap-2">
+          <div>
+            <div class="text-xs font-extrabold text-[#F5B942]">🧾 Cetak Nota & Tagihan Thermal</div>
+            <div class="text-[10px] text-slate-300">Mendukung Kertas A6 (105×148mm) & Struk Thermal 80mm</div>
+          </div>
+          <button type="button" id="btnCloseNotaModal" class="w-8 h-8 rounded-full bg-white/10 hover:bg-rose-600 text-white font-bold text-sm transition">✕</button>
+        </div>
+        <div class="px-4 pt-3 bg-slate-100 flex items-center justify-center gap-2">
+          <button type="button" id="btnNotaPaperA6" class="px-3 py-1 rounded-full text-xs font-extrabold bg-[#111318] text-[#F5B942] shadow-sm">📄 Kertas A6 (105mm)</button>
+          <button type="button" id="btnNotaPaper80" class="px-3 py-1 rounded-full text-xs font-extrabold bg-white text-slate-700 border border-slate-300">🧾 Struk 80mm</button>
+        </div>
+        <div class="p-4 bg-slate-100 flex justify-center">
+          <div id="notaThermalPreview" class="bg-white text-black font-mono w-full max-w-[340px] border-2 border-dashed border-slate-400 rounded-xl p-4 shadow-inner text-[11px] leading-relaxed transition-all"></div>
+        </div>
+        <div class="p-3.5 bg-white border-t border-slate-200 grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <button type="button" id="btnPrintNotaThermal" class="py-2.5 px-3 rounded-xl bg-[#0B2E25] hover:bg-[#134638] text-amber-200 text-xs font-extrabold transition shadow-sm">🖨️ Cetak</button>
+          <button type="button" id="btnBtDirectNota" class="py-2.5 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold transition shadow-sm">📶 Bluetooth BLE</button>
+          <button type="button" id="btnSaveNotaPng" class="py-2.5 px-3 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-950 text-xs font-extrabold transition shadow-sm">🖼️ Simpan PNG</button>
+        </div>
+      </div>
+    </div>
+
     <div id="modalSelfiePreview" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
       <div class="bg-white rounded-2xl max-w-sm w-full overflow-hidden shadow-2xl border border-slate-200">
         <div class="px-4 py-3 bg-slate-900 text-white flex items-center justify-between">
@@ -3321,11 +3518,30 @@
       const filterVal = document.getElementById('filterTxType').value;
       tbody.innerHTML = '';
 
+      // Hitung sisa saldo kas berjalan secara kronologis dari Saldo Kas Awal periode
+      const periodMetrics = computeMetricsForPeriod(appState);
+      let runningCash = Number(periodMetrics.month1EndingCash || 0);
+      const balanceAfterTx = new Map();
+      (appState.transactions || []).forEach(tx => {
+        const amt = Number(tx.amount || 0);
+        const dp = Number(tx.dpAmount || 0);
+        if (tx.type === 'SALE_CASH' || tx.type === 'COLLECT_RECEIVABLE' || tx.type === 'CAPITAL_IN') {
+          runningCash += amt;
+        } else if (tx.type === 'SALE_CREDIT') {
+          runningCash += dp;
+        } else if (tx.type === 'EXPENSE_CASH' || tx.type === 'PAY_PAYABLE' || tx.type === 'OWNER_DRAW' || tx.type === 'CASH_LOAN_OUT') {
+          runningCash -= amt;
+        } else if (tx.type === 'EXPENSE_CREDIT') {
+          runningCash -= dp;
+        }
+        balanceAfterTx.set(tx.id, runningCash);
+      });
+
       const filtered = appState.transactions.filter(t => filterVal === 'ALL' || t.type === filterVal);
 
       if (filtered.length === 0) {
         const tr = document.createElement('tr');
-        tr.innerHTML = `<td colspan="8" class="py-8 text-center text-slate-400">Belum ada transaksi pada periode ini.</td>`;
+        tr.innerHTML = `<td colspan="9" class="py-8 text-center text-slate-400">Belum ada transaksi pada periode ini. (Saldo Awal Kas: <strong class="text-blue-700">${formatRp(periodMetrics.month1EndingCash)}</strong>)</td>`;
         tbody.appendChild(tr);
         return;
       }
@@ -3344,6 +3560,7 @@
 
       filtered.slice().reverse().forEach(tx => {
         const meta = typeMeta[tx.type] || { label: tx.type, badge: 'bg-slate-100 text-slate-700', cashEffect: '-', profitEffect: '-' };
+        const sisaSaldo = balanceAfterTx.has(tx.id) ? balanceAfterTx.get(tx.id) : periodMetrics.currentCash;
         const tr = document.createElement('tr');
         tr.className = 'hover:bg-slate-50 transition';
         tr.innerHTML = `
@@ -3352,15 +3569,31 @@
           <td class="py-2.5 px-3 font-semibold text-slate-800">${tx.party || '-'}</td>
           <td class="py-2.5 px-3 text-slate-600">${tx.note}${tx.dpAmount > 0 ? ` <span class="text-[10px] font-bold bg-amber-100 text-amber-900 px-1.5 py-0.5 rounded ml-1">DP: ${formatRp(tx.dpAmount)}</span>` : ''}</td>
           <td class="py-2.5 px-3 text-right font-bold text-slate-900 whitespace-nowrap">${formatRp(tx.amount)}</td>
+          <td class="py-2.5 px-3 text-right font-extrabold whitespace-nowrap ${sisaSaldo < 0 ? 'text-rose-600' : 'text-blue-700'}">${formatRp(sisaSaldo)}</td>
           <td class="py-2.5 px-3 text-[11px] font-semibold text-slate-600">${meta.cashEffect}</td>
           <td class="py-2.5 px-3 text-[11px] font-semibold text-slate-700">${meta.profitEffect}</td>
           <td class="py-2.5 px-3 text-center whitespace-nowrap">
+            <button type="button" data-print-tx-nota="${tx.id}" class="text-slate-700 hover:text-slate-950 font-bold text-xs px-2 py-1 rounded hover:bg-slate-100 transition mr-1" title="Cetak Nota A6 / 80mm">🖨️ Nota</button>
             <button type="button" data-edit-tx="${tx.id}" class="text-amber-700 hover:text-amber-900 font-bold text-xs px-2 py-1 rounded hover:bg-amber-50 transition mr-1">✏️ Edit</button>
             <button type="button" data-delete-tx="${tx.id}" class="text-rose-600 hover:text-rose-800 font-bold text-xs px-2 py-1 rounded hover:bg-rose-50 transition">Hapus</button>
           </td>
         `;
         tbody.appendChild(tr);
       });
+
+      // Baris penutup Saldo Kas Awal Periode di bagian bawah tabel (agar mudah dicek alur saldonya)
+      if (filterVal === 'ALL') {
+        const trStart = document.createElement('tr');
+        trStart.className = 'bg-slate-50/80 font-bold text-slate-600';
+        trStart.innerHTML = `
+          <td class="py-2 px-3 text-[11px] text-slate-400">Awal</td>
+          <td class="py-2 px-3"><span class="px-2 py-0.5 rounded text-[10px] font-bold bg-blue-50 text-blue-800">Saldo Awal Kas</span></td>
+          <td class="py-2 px-3 text-[11px] text-slate-500" colspan="3">Saldo Kas & Bank pembuka periode ini</td>
+          <td class="py-2 px-3 text-right font-extrabold text-blue-800 whitespace-nowrap">${formatRp(periodMetrics.month1EndingCash)}</td>
+          <td colspan="3"></td>
+        `;
+        tbody.appendChild(trStart);
+      }
     }
 
     function renderBooks(appState, m) {
@@ -3438,13 +3671,17 @@
                   <div class="flex flex-wrap items-center gap-1.5">
                     ${originBadge}
                     <span class="font-mono text-[10px] text-slate-500">${x.date || '-'}</span>
+                    ${(!lunas && x.dueDate) ? (x.dueDate <= todayStr ? `<span class="text-[10px] font-extrabold bg-rose-100 text-rose-800 px-1.5 py-0.5 rounded">🔴 Jatuh Tempo: ${x.dueDate}</span>` : `<span class="text-[10px] font-bold bg-amber-100 text-amber-900 px-1.5 py-0.5 rounded">🗓️ Tempo: ${x.dueDate}</span>`) : ''}
+                    ${x.lastRemindedDate === todayStr ? '<span class="text-[9px] font-bold bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded">✓ WA Terkirim</span>' : ''}
                     ${lunas ? '<span class="text-[10px] font-extrabold bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded">✓ LUNAS</span>' : ''}
                   </div>
                   <div class="text-slate-700 font-semibold">${x.description || '-'}</div>
-                  <div class="text-[11px] text-slate-500">Awal: <strong>${formatRp(x.totalInvoiceAmount || x.initialAmount)}</strong> • Dibayar: <strong class="text-emerald-700">${formatRp(Number(x.dpAmount || 0) + Number(x.paidInMonth2 || 0))}</strong></div>
+                  <div class="text-[11px] text-slate-500">Awal: <strong>${formatRp(x.totalInvoiceAmount || x.initialAmount)}</strong> • Dibayar: <strong class="text-emerald-700">${formatRp(Number(x.dpAmount || 0) + Number(x.paidInMonth2 || 0))}</strong>${x.phone ? ` • WA: <span class="font-mono">${x.phone}</span>` : ''}</div>
                 </div>
-                <div class="flex items-center justify-between sm:justify-end gap-2 shrink-0">
+                <div class="flex flex-wrap items-center justify-between sm:justify-end gap-1.5 shrink-0">
                   <strong class="text-xs font-black ${lunas ? 'text-slate-400' : (isRec ? 'text-teal-700' : 'text-rose-600')}">${formatRp(rem)}</strong>
+                  <button type="button" data-print-debt-nota="${kind}:${x.id}" class="bg-slate-900 hover:bg-slate-800 text-amber-300 text-[11px] font-bold px-2 py-1 rounded-lg transition" title="Cetak Nota A6 / 80mm">🖨️ Nota</button>
+                  ${(!lunas && isRec) ? `<button type="button" data-wa-remind-rec="${x.id}" class="bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold px-2 py-1 rounded-lg transition" title="Kirim Tagihan WhatsApp">📲 WA</button>` : ''}
                   ${!lunas ? `<button type="button" ${isRec ? `data-settle-rec="${x.id}"` : `data-settle-pay="${x.id}"`} class="${isRec ? 'bg-teal-600 hover:bg-teal-700' : 'bg-rose-600 hover:bg-rose-700'} text-white text-[11px] font-bold px-2.5 py-1 rounded-lg transition">${isRec ? 'Cicil / Lunasi' : 'Bayar'}</button>` : ''}
                   <button type="button" ${isRec ? `data-delete-rec="${x.id}"` : `data-delete-pay="${x.id}"`} class="text-rose-500 hover:text-rose-700 text-[11px] font-bold px-2 py-1 rounded-lg border border-rose-200 hover:bg-rose-50" title="Hapus">✕</button>
                 </div>
@@ -3879,10 +4116,14 @@
           const newRecId = 'rec-b2-' + Date.now();
           linkedId = newRecId;
           const remainingCredit = amount - dpAmount;
+          const txPhone = (document.getElementById('txPhone')?.value || '').trim();
+          const txDueDate = (document.getElementById('txDueDate')?.value || '').trim();
           appState.receivables.push({
             id: newRecId,
             origin: 'MONTH_2',
             party: partyInput || 'Pelanggan Tempo',
+            phone: txPhone,
+            dueDate: txDueDate,
             description: note,
             totalInvoiceAmount: amount,
             dpAmount,
@@ -3925,7 +4166,7 @@
         document.getElementById('txAmount').value = '';
         document.getElementById('txDpAmount').value = 0;
         document.getElementById('txParty').value = '';
-        document.getElementById('txNote').value = '';
+        document.getElementById('txNote').value = ''; if (document.getElementById('txPhone')) document.getElementById('txPhone').value = ''; if (document.getElementById('txDueDate')) document.getElementById('txDueDate').value = '';
         updateDpPreview();
         showToast('Transaksi disimpan & laba otomatis diperbarui!');
       });
@@ -4073,10 +4314,14 @@
         }
         const rem = total - dp;
         const newRecId = 'rec-manual-' + Date.now();
+        const qaPhone = (document.getElementById('qaRecPhone')?.value || '').trim();
+        const qaDueDate = (document.getElementById('qaRecDueDate')?.value || '').trim();
         appState.receivables.push({
           id: newRecId,
           origin: 'MONTH_2',
           party,
+          phone: qaPhone,
+          dueDate: qaDueDate,
           description: desc,
           totalInvoiceAmount: total,
           dpAmount: dp,
@@ -4098,7 +4343,7 @@
         document.getElementById('qaRecParty').value = '';
         document.getElementById('qaRecDesc').value = '';
         document.getElementById('qaRecTotal').value = '';
-        document.getElementById('qaRecDp').value = 0;
+        document.getElementById('qaRecDp').value = 0; if (document.getElementById('qaRecPhone')) document.getElementById('qaRecPhone').value = ''; if (document.getElementById('qaRecDueDate')) document.getElementById('qaRecDueDate').value = '';
         saveStore();
         renderAll();
         showToast(`Piutang ${party} (Sisa: ${formatRp(rem)}) berhasil ditambahkan ke ${appState.label}!`);
@@ -4991,6 +5236,15 @@
   let employeeSession = null;
   let pendingSelfieDataUrl = '';
 
+  const TIKTOK_SHIFTS = {
+    shift1: { id: 'shift1', short: 'Shift 1 (Pagi)', start: '07:00', end: '15:00' },
+    shift2: { id: 'shift2', short: 'Shift 2 (Siang)', start: '14:00', end: '22:00' },
+    shift3: { id: 'shift3', short: 'Shift 3 (Malam)', start: '21:00', end: '05:00' },
+    custom: { id: 'custom', short: 'Jadwal Pribadi', start: '', end: '' }
+  };
+  let lastPayrollRowsCache = [];
+  let activeSlipRowData = null;
+
   function ensureAttendanceState(st) {
     if (!st || typeof st !== 'object') return;
     if (!st.attendanceConfig) st.attendanceConfig = { ...DEFAULT_ATT_CONFIG };
@@ -5002,12 +5256,15 @@
     if (!Number.isFinite(Number(c.hourlyRate)) || Number(c.hourlyRate) <= 0) c.hourlyRate = 9000;
     if (!Number.isFinite(Number(c.overtimeRate)) || Number(c.overtimeRate) <= 0) c.overtimeRate = 15000;
     if (!Number.isFinite(Number(c.latePenaltyPerMin)) || Number(c.latePenaltyPerMin) < 0) c.latePenaltyPerMin = Math.round(Number(c.hourlyRate || 9000) / 60);
+    if (!st.payrollBonuses || typeof st.payrollBonuses !== 'object') st.payrollBonuses = {};
     if (!Array.isArray(st.employees) || st.employees.length === 0) {
-      st.employees = DEFAULT_EMPLOYEES.map(e => ({ ...e }));
+      st.employees = DEFAULT_EMPLOYEES.map(e => ({ ...e, division: e.division || 'produksi', monthlyBaseSalary: Number(e.monthlyBaseSalary || 0) }));
     } else {
       st.employees.forEach((e, idx) => {
         if (!e.username) e.username = (e.name || ('karyawan' + (idx + 1))).toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 12) || ('user' + (idx + 1));
         if (!e.password) e.password = String(e.pin || ('100' + (idx + 1)));
+        if (!e.division) e.division = 'produksi';
+        if (!Number.isFinite(Number(e.monthlyBaseSalary)) || Number(e.monthlyBaseSalary) < 0) e.monthlyBaseSalary = 0;
         if (!e.workStartTime) e.workStartTime = c.workStartTime || '07:00';
         if (!e.workEndTime) e.workEndTime = c.workEndTime || '17:00';
         if (!Number.isFinite(Number(e.hourlyRate)) || Number(e.hourlyRate) < 0) e.hourlyRate = c.hourlyRate || 9000;
@@ -5028,9 +5285,11 @@
     const emp = (typeof store !== 'undefined' && store && Array.isArray(store.employees))
       ? store.employees.find(e => e.id === empId)
       : null;
-    if (!emp) return base;
+    if (!emp) return { ...base, division: 'produksi', monthlyBaseSalary: 0 };
     return {
       ...base,
+      division: emp.division || 'produksi',
+      monthlyBaseSalary: Number.isFinite(Number(emp.monthlyBaseSalary)) ? Number(emp.monthlyBaseSalary) : 0,
       workStartTime: emp.workStartTime || base.workStartTime || '07:00',
       workEndTime: emp.workEndTime || base.workEndTime || '17:00',
       hourlyRate: Number.isFinite(Number(emp.hourlyRate)) ? Number(emp.hourlyRate) : Number(base.hourlyRate || 9000),
@@ -5056,17 +5315,18 @@
     if (!log || log.approval === 'Rejected' || (log.status !== 'Hadir' && log.status !== 'Telat')) {
       return { regHours: 0, otHours: 0, lateMinutes: 0, grossRegPay: 0, lateDeduction: 0, otPay: 0, total: 0 };
     }
-    const startM = parseTimeToMins(cfg.workStartTime || '07:00') ?? 420;
-    const endM = parseTimeToMins(cfg.workEndTime || '17:00') ?? 1020;
+    const refStartStr = log.shiftStart || cfg.workStartTime || '07:00';
+    const startM = parseTimeToMins(refStartStr) ?? 420;
     const inM = parseTimeToMins(log.checkIn);
-    const outM = parseTimeToMins(log.checkOut);
-    const lateMinutes = Number.isFinite(Number(log.lateMinutes)) ? Number(log.lateMinutes) : computeLateMinutes(log.checkIn, cfg.workStartTime);
+    let outM = parseTimeToMins(log.checkOut);
+    if (inM !== null && outM !== null && outM < inM) outM += 1440; // dukungan shift malam lewat tengah malam
+    const lateMinutes = Number.isFinite(Number(log.lateMinutes)) ? Number(log.lateMinutes) : computeLateMinutes(log.checkIn, refStartStr);
     const hrRate = Number(cfg.hourlyRate || 9000);
     const otRate = Number(cfg.overtimeRate || 15000);
     const lateRate = Number.isFinite(Number(cfg.latePenaltyPerMin)) ? Number(cfg.latePenaltyPerMin) : Math.round(hrRate / 60);
 
     // Jam kerja aktual dihitung penuh (datang lebih awal & pulang lebih akhir tetap dibayar).
-    // Patokan jam masuk (workStartTime) hanya dipakai untuk menghitung potongan keterlambatan (tanpa double-potong).
+    // Patokan jam masuk hanya dipakai untuk menghitung potongan keterlambatan (tanpa double-potong).
     let regHours = 0;
     let baseShiftHours = 0;
     if (inM !== null && outM !== null && outM > inM) {
@@ -5268,6 +5528,11 @@
     modal.classList.remove('hidden');
   }
 
+  function getPayrollBonusKey(empId) {
+    const activePeriod = typeof getActivePeriod === 'function' ? getActivePeriod() : null;
+    return `${activePeriod?.id || 'default'}__${empId}`;
+  }
+
   function renderPayrollSummary() {
     if (typeof store === 'undefined' || !store) return;
     ensureAttendanceState(store);
@@ -5276,7 +5541,7 @@
     const empFilterEl = document.getElementById('payrollEmployeeFilter');
     const now = new Date();
     const defFrom = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-01`;
-    const defTo = now.toISOString().slice(0, 10);
+    const defTo = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
     if (fromEl && !fromEl.value) fromEl.value = defFrom;
     if (toEl && !toEl.value) toEl.value = defTo;
     const fromDate = fromEl?.value || defFrom;
@@ -5287,13 +5552,21 @@
       lateRateEl.value = Number.isFinite(Number(cfg.latePenaltyPerMin)) ? Number(cfg.latePenaltyPerMin) : Math.round(Number(cfg.hourlyRate || 9000) / 60);
     }
 
-    // Render tabel pengaturan Jam Kerja & Gaji Per Karyawan
+    // Render tabel pengaturan Divisi, Gaji Pokok/Bln (TikTok Shop), Jam Kerja & Tarif Per Karyawan
     const rateCfgBody = document.getElementById('perEmpRateConfigTableBody');
     if (rateCfgBody) {
       rateCfgBody.innerHTML = store.employees.map(e => {
         const ec = getEmpWorkCfg(e.id, cfg);
+        const isTikTok = ec.division === 'tiktok_shop';
         return `<tr data-emp-rate-row="${e.id}">
           <td class="py-2 px-3 font-bold text-[#0C1F1A]">${e.name}<div class="text-[10px] font-normal text-stone-400">${e.role || 'Staf'}</div></td>
+          <td class="py-2 px-2">
+            <select data-f="division" class="rounded-lg border ${isTikTok ? 'border-fuchsia-300 bg-fuchsia-50 text-fuchsia-900' : 'border-stone-200 bg-stone-50 text-stone-700'} px-2 py-1 text-xs font-bold">
+              <option value="produksi" ${!isTikTok ? 'selected' : ''}>Produksi</option>
+              <option value="tiktok_shop" ${isTikTok ? 'selected' : ''}>TikTok Shop</option>
+            </select>
+          </td>
+          <td class="py-2 px-2"><input type="number" min="0" step="50000" data-f="monthlyBaseSalary" value="${ec.monthlyBaseSalary || 0}" placeholder="0" class="w-28 rounded-lg border ${isTikTok ? 'border-fuchsia-300 bg-fuchsia-50/70 text-fuchsia-900' : 'border-stone-200 bg-stone-50 text-stone-500'} px-2 py-1 text-xs font-bold" /></td>
           <td class="py-2 px-2"><input type="time" data-f="workStartTime" value="${ec.workStartTime}" class="rounded-lg border border-stone-200 bg-stone-50 px-2 py-1 text-xs font-mono" /></td>
           <td class="py-2 px-2"><input type="time" data-f="workEndTime" value="${ec.workEndTime}" class="rounded-lg border border-stone-200 bg-stone-50 px-2 py-1 text-xs font-mono" /></td>
           <td class="py-2 px-2"><input type="number" min="0" step="500" data-f="hourlyRate" value="${ec.hourlyRate}" class="w-24 rounded-lg border border-stone-200 bg-stone-50 px-2 py-1 text-xs font-bold" /></td>
@@ -5306,22 +5579,60 @@
     const map = new Map();
     store.employees.forEach(e => {
       const ec = getEmpWorkCfg(e.id, cfg);
-      map.set(e.id, { id: e.id, name: e.name, shiftLabel: `${ec.workStartTime}–${ec.workEndTime} • ${safeFmtRp(ec.hourlyRate)}/j`, days: 0, lateMins: 0, lateDed: 0, regHours: 0, otHours: 0, regPay: 0, otPay: 0, total: 0, logs: [] });
+      const isTikTok = ec.division === 'tiktok_shop';
+      const hasMonthlyBase = isTikTok && Number(ec.monthlyBaseSalary || 0) > 0;
+      const bonusVal = Number(store.payrollBonuses?.[getPayrollBonusKey(e.id)] || 0);
+      map.set(e.id, {
+        id: e.id, name: e.name, role: e.role || 'Staf',
+        division: ec.division || 'produksi',
+        monthlyBaseSalary: hasMonthlyBase ? Number(ec.monthlyBaseSalary) : 0,
+        hourlyRate: ec.hourlyRate, overtimeRate: ec.overtimeRate, latePenaltyPerMin: ec.latePenaltyPerMin,
+        shiftLabel: hasMonthlyBase
+          ? `TikTok Shop • Pokok ${safeFmtRp(ec.monthlyBaseSalary)}/bln`
+          : (isTikTok ? `TikTok Shop (Shift) • ${safeFmtRp(ec.hourlyRate)}/j` : `${ec.workStartTime}–${ec.workEndTime} • ${safeFmtRp(ec.hourlyRate)}/j`),
+        days: 0, lateMins: 0, lateDed: 0, regHours: 0, otHours: 0,
+        regPay: hasMonthlyBase ? Number(ec.monthlyBaseSalary) : 0,
+        otPay: 0, bonus: bonusVal, total: 0, logs: []
+      });
     });
+
     store.attendanceLogs.forEach(l => {
       if (l.date && (l.date < fromDate || l.date > toDate)) return;
       if (l.approval === 'Rejected' || (l.status !== 'Hadir' && l.status !== 'Telat')) return;
       const empCfg = getEmpWorkCfg(l.employeeId, cfg);
       const p = computeLogPay(l, empCfg);
-      const entry = map.get(l.employeeId) || { id: l.employeeId, name: l.employeeName || 'Karyawan', shiftLabel: `${empCfg.workStartTime}–${empCfg.workEndTime}`, days: 0, lateMins: 0, lateDed: 0, regHours: 0, otHours: 0, regPay: 0, otPay: 0, total: 0, logs: [] };
-      entry.days += 1; entry.lateMins += p.lateMinutes; entry.lateDed += p.lateDeduction;
-      entry.regHours += p.regHours; entry.otHours += p.otHours;
-      entry.regPay += p.grossRegPay; entry.otPay += p.otPay; entry.total += p.total;
+      const isTikTok = empCfg.division === 'tiktok_shop';
+      const hasMonthlyBase = isTikTok && Number(empCfg.monthlyBaseSalary || 0) > 0;
+      const bonusVal = Number(store.payrollBonuses?.[getPayrollBonusKey(l.employeeId)] || 0);
+      const entry = map.get(l.employeeId) || {
+        id: l.employeeId, name: l.employeeName || 'Karyawan', role: 'Staf',
+        division: empCfg.division || 'produksi',
+        monthlyBaseSalary: hasMonthlyBase ? Number(empCfg.monthlyBaseSalary) : 0,
+        hourlyRate: empCfg.hourlyRate, overtimeRate: empCfg.overtimeRate, latePenaltyPerMin: empCfg.latePenaltyPerMin,
+        shiftLabel: `${empCfg.workStartTime}–${empCfg.workEndTime}`,
+        days: 0, lateMins: 0, lateDed: 0, regHours: 0, otHours: 0,
+        regPay: hasMonthlyBase ? Number(empCfg.monthlyBaseSalary) : 0,
+        otPay: 0, bonus: bonusVal, total: 0, logs: []
+      };
+      entry.days += 1;
+      entry.lateMins += p.lateMinutes;
+      entry.lateDed += p.lateDeduction;
+      entry.regHours += p.regHours;
+      entry.otHours += p.otHours;
+      if (!entry.monthlyBaseSalary) entry.regPay += p.grossRegPay;
+      entry.otPay += p.otPay;
       entry.logs.push({ log: l, pay: p });
       map.set(l.employeeId, entry);
     });
 
-    const allRows = [...map.values()];
+    // Hitung total akhir per karyawan: (Gaji Pokok/Reguler - Potongan Telat) + Lembur + Bonus Manual
+    const allRows = [...map.values()].map(r => {
+      r.total = Math.max(0, r.regPay - r.lateDed) + r.otPay + (Number(r.bonus) || 0);
+      r.fromDate = fromDate;
+      r.toDate = toDate;
+      return r;
+    });
+    lastPayrollRowsCache = allRows;
     const grandTotalAll = allRows.reduce((s, r) => s + r.total, 0);
 
     if (empFilterEl) {
@@ -5337,22 +5648,53 @@
     const rows = isSingle ? allRows.filter(r => r.id === selectedEmpId) : allRows;
 
     const tbody = document.getElementById('payrollSummaryBody');
-    let totDays = 0, totLate = 0, totLateDed = 0, totRegH = 0, totOtH = 0, totRegP = 0, totOtP = 0, totAll = 0;
+    let totDays = 0, totLate = 0, totLateDed = 0, totRegH = 0, totOtH = 0, totRegP = 0, totOtP = 0, totBonus = 0, totAll = 0;
     if (tbody) {
       tbody.innerHTML = rows.map(r => {
         totDays += r.days; totLate += r.lateMins; totLateDed += r.lateDed;
-        totRegH += r.regHours; totOtH += r.otHours; totRegP += r.regPay; totOtP += r.otPay; totAll += r.total;
-        return `<tr data-pick-payroll-emp="${r.id}" class="cursor-pointer transition">
-          <td class="py-2.5 px-3.5 font-bold text-[#0C1F1A] hover:text-amber-700">${r.name}<div class="text-[10px] font-mono font-normal text-stone-400">${r.shiftLabel || ''}</div></td>
+        totRegH += r.regHours; totOtH += r.otHours; totRegP += r.regPay; totOtP += r.otPay; totBonus += (r.bonus || 0); totAll += r.total;
+        const divBadge = r.division === 'tiktok_shop'
+          ? `<span class="inline-block ml-1 px-1.5 py-0.5 rounded bg-fuchsia-100 text-fuchsia-800 text-[9px] font-extrabold">TikTok Shop</span>`
+          : '';
+        return `<tr data-pick-payroll-emp="${r.id}" class="cursor-pointer hover:bg-amber-50/40 transition">
+          <td class="py-2.5 px-3.5 font-bold text-[#0C1F1A] hover:text-amber-700">${r.name}${divBadge}<div class="text-[10px] font-mono font-normal text-stone-400">${r.shiftLabel || ''}</div></td>
           <td class="py-2.5 px-2 text-right">${r.days}</td>
           <td class="py-2.5 px-2 text-right ${r.lateMins > 0 ? 'text-amber-800 font-bold' : 'text-stone-400'}">${r.lateMins} mnt</td>
           <td class="py-2.5 px-2 text-right font-mono">${r.regHours.toFixed(1)}j / ${r.otHours.toFixed(1)}j</td>
-          <td class="py-2.5 px-2 text-right">${safeFmtRp(r.regPay)}</td>
+          <td class="py-2.5 px-2 text-right">${safeFmtRp(r.regPay)}${r.monthlyBaseSalary > 0 ? '<div class="text-[9px] text-fuchsia-700 font-bold">Gaji Pokok</div>' : ''}</td>
           <td class="py-2.5 px-2 text-right ${r.lateDed > 0 ? 'text-rose-600 font-bold' : 'text-stone-400'}">${r.lateDed > 0 ? '-' + safeFmtRp(r.lateDed) : 'Rp 0'}</td>
           <td class="py-2.5 px-2 text-right text-amber-800 font-semibold">${safeFmtRp(r.otPay)}</td>
-          <td class="py-2.5 px-3.5 text-right font-extrabold text-emerald-800">${safeFmtRp(r.total)}</td>
+          <td class="py-2.5 px-2 text-right" data-stop-row-click="1">
+            <input type="number" min="0" step="5000" data-emp-bonus="${r.id}" value="${r.bonus || 0}" class="w-24 text-right rounded-lg border border-emerald-300 bg-emerald-50/60 px-2 py-1 text-xs font-bold text-emerald-900 focus:outline-none focus:ring-2 focus:ring-emerald-400" />
+          </td>
+          <td class="py-2.5 px-3 text-right font-extrabold text-emerald-800">${safeFmtRp(r.total)}</td>
+          <td class="py-2.5 px-2.5 text-center" data-stop-row-click="1">
+            <button type="button" data-print-slip="${r.id}" class="px-2.5 py-1 rounded-lg bg-[#111318] hover:bg-slate-800 text-[#F5B942] text-[11px] font-extrabold whitespace-nowrap shadow-sm transition">🖨️ A6</button>
+          </td>
         </tr>`;
       }).join('');
+      tbody.querySelectorAll('[data-stop-row-click]').forEach(el => {
+        el.addEventListener('click', ev => ev.stopPropagation());
+      });
+      tbody.querySelectorAll('[data-emp-bonus]').forEach(inp => {
+        inp.addEventListener('change', ev => {
+          ev.stopPropagation();
+          ensureAttendanceState(store);
+          const empId = inp.dataset.empBonus;
+          const v = Math.max(0, Math.round(parseFloat(inp.value) || 0));
+          store.payrollBonuses[getPayrollBonusKey(empId)] = v;
+          persistStoreAndSync();
+          renderPayrollSummary();
+          if (typeof showToast === 'function') showToast(`Bonus manual diperbarui: ${safeFmtRp(v)}`, '🎁');
+        });
+      });
+      tbody.querySelectorAll('[data-print-slip]').forEach(btn => {
+        btn.addEventListener('click', ev => {
+          ev.stopPropagation();
+          const row = allRows.find(x => x.id === btn.dataset.printSlip);
+          if (row) openSlipGajiA6Modal(row);
+        });
+      });
       tbody.querySelectorAll('[data-pick-payroll-emp]').forEach(tr => {
         tr.onclick = () => {
           if (empFilterEl) {
@@ -5387,6 +5729,7 @@
     setT('payrollTotReg', safeFmtRp(totRegP));
     setT('payrollTotLateDed', totLateDed > 0 ? `-${safeFmtRp(totLateDed)}` : 'Rp 0');
     setT('payrollTotOt', safeFmtRp(totOtP));
+    setT('payrollTotBonus', safeFmtRp(totBonus));
     setT('payrollTotAll', safeFmtRp(totAll));
 
     const detailCard = document.getElementById('payrollEmpDailyDetailCard');
@@ -5459,11 +5802,27 @@
     const activeEmp = store.employees.find(e => e.id === activeEmpId);
     const activeEmpCfg = getEmpWorkCfg(activeEmpId, cfg);
     const _empPill = document.getElementById('attTerminalEmpPill');
-    if (_empPill) _empPill.textContent = activeEmp ? `👤 ${activeEmp.name}` : '👤 Karyawan';
-    const _shiftPill = document.getElementById('attTerminalShiftPill');
-    if (_shiftPill) _shiftPill.textContent = `Shift ${activeEmpCfg.workStartTime || '07:00'} - ${activeEmpCfg.workEndTime || '17:00'}`;
+    const isActiveTikTok = activeEmpCfg.division === 'tiktok_shop';
+    if (_empPill) _empPill.textContent = activeEmp ? `${isActiveTikTok ? '🎬' : '👤'} ${activeEmp.name}${isActiveTikTok ? ' (TikTok Shop)' : ''}` : '👤 Karyawan';
 
     const todayLog = store.attendanceLogs.find(l => l.employeeId === activeEmpId && l.date === _todayKey && (!activePeriod || l.periodId === activePeriod.id || !l.periodId));
+    const shiftWrap = document.getElementById('attShiftSelectWrap');
+    const shiftSel = document.getElementById('attShiftSelect');
+    if (shiftWrap) shiftWrap.classList.toggle('hidden', !isActiveTikTok);
+    if (isActiveTikTok && shiftSel && todayLog?.shiftId && TIKTOK_SHIFTS[todayLog.shiftId]) {
+      shiftSel.value = todayLog.shiftId;
+    }
+    const _shiftPill = document.getElementById('attTerminalShiftPill');
+    if (_shiftPill) {
+      if (isActiveTikTok) {
+        const picked = TIKTOK_SHIFTS[shiftSel?.value || todayLog?.shiftId || 'shift1'] || TIKTOK_SHIFTS.shift1;
+        const sTime = picked.start || activeEmpCfg.workStartTime || '07:00';
+        const eTime = picked.end || activeEmpCfg.workEndTime || '17:00';
+        _shiftPill.textContent = `🎬 ${picked.short} • ${sTime} - ${eTime}`;
+      } else {
+        _shiftPill.textContent = `Shift ${activeEmpCfg.workStartTime || '07:00'} - ${activeEmpCfg.workEndTime || '17:00'}`;
+      }
+    }
     const fmtTermTime = (t) => !t ? '--:--:--' : (t.length === 5 ? `${t}:00` : t);
     const elIn = document.getElementById('termCheckInVal');
     const elOut = document.getElementById('termCheckOutVal');
@@ -5564,7 +5923,8 @@
     if (chipsEl) {
       chipsEl.innerHTML = store.employees.map(e => {
         const ec = getEmpWorkCfg(e.id, cfg);
-        return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-100 border border-slate-200 text-slate-800"><strong>${e.name}</strong> <span class="text-slate-500 font-mono">${e.username}/${e.password}</span> <span class="text-[10px] text-amber-800 font-semibold">${ec.workStartTime}-${ec.workEndTime} • ${safeFmtRp(ec.hourlyRate)}/j</span><button type="button" data-remove-emp="${e.id}" class="text-rose-600 font-bold">×</button></span>`;
+        const divTag = ec.division === 'tiktok_shop' ? `<span class="px-1.5 py-0.5 rounded bg-fuchsia-100 text-fuchsia-800 text-[9px] font-extrabold">TikTok${ec.monthlyBaseSalary > 0 ? ' ' + safeFmtRp(ec.monthlyBaseSalary) + '/bln' : ''}</span>` : '';
+        return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-100 border border-slate-200 text-slate-800"><strong>${e.name}</strong> ${divTag} <span class="text-slate-500 font-mono">${e.username}/${e.password}</span> <span class="text-[10px] text-amber-800 font-semibold">${ec.workStartTime}-${ec.workEndTime} • ${safeFmtRp(ec.hourlyRate)}/j</span><button type="button" data-remove-emp="${e.id}" class="text-rose-600 font-bold">×</button></span>`;
       }).join('');
       chipsEl.querySelectorAll('[data-remove-emp]').forEach(btn => {
         btn.onclick = () => { ensureAttendanceState(store); store.employees = store.employees.filter(x => x.id !== btn.dataset.removeEmp); persistStoreAndSync(); renderAttendanceModule(); };
@@ -5603,7 +5963,7 @@
           const delBtn = !employeeSession ? `<button type="button" data-att-del="${log.id}" class="text-slate-400 hover:text-rose-600 font-bold">✕</button>` : '';
           return `<tr>
             <td class="py-2 px-2.5">${thumb}</td>
-            <td class="py-2 px-2.5"><div class="font-bold text-slate-900">${log.employeeName}</div><div class="font-mono text-[10px] text-slate-500">${log.date}</div></td>
+            <td class="py-2 px-2.5"><div class="font-bold text-slate-900">${log.employeeName}${log.shiftName ? ` <span class="px-1.5 py-0.5 rounded bg-fuchsia-100 text-fuchsia-800 text-[9px] font-bold">${log.shiftName}</span>` : ''}</div><div class="font-mono text-[10px] text-slate-500">${log.date}</div></td>
             <td class="py-2 px-2.5 font-mono text-[11px]">${log.checkIn || '--:--'} / ${log.checkOut || '--:--'}${log.otStart ? `<div class="text-[10px] text-amber-700">OT ${log.otStart}-${log.otEnd || '..'}</div>` : ''}</td>
             <td class="py-2 px-2.5">${lateBadge}</td>
             <td class="py-2 px-2.5">${gpsBadge}</td>
@@ -5741,8 +6101,13 @@
     }
 
     const empCfg = getEmpWorkCfg(emp.id, cfg);
+    const isTikTokEmp = empCfg.division === 'tiktok_shop';
+    const chosenShiftId = isTikTokEmp ? (document.getElementById('attShiftSelect')?.value || 'shift1') : '';
+    const shiftDef = isTikTokEmp ? (TIKTOK_SHIFTS[chosenShiftId] || TIKTOK_SHIFTS.shift1) : null;
+    const refWorkStart = (shiftDef && shiftDef.start) ? shiftDef.start : (empCfg.workStartTime || '07:00');
+    const refWorkEnd = (shiftDef && shiftDef.end) ? shiftDef.end : (empCfg.workEndTime || '17:00');
     const nowTime = new Date().toTimeString().slice(0, 8);
-    const lateMinutes = (mode === 'in' && chosenStatus === 'Hadir') ? computeLateMinutes(nowTime, empCfg.workStartTime || '07:00') : 0;
+    const lateMinutes = (mode === 'in' && chosenStatus === 'Hadir') ? computeLateMinutes(nowTime, refWorkStart) : 0;
     const finalStatus = (mode === 'in' && chosenStatus === 'Hadir' && lateMinutes > 0) ? 'Telat' : chosenStatus;
     // Absensi hadir/telat/lembur langsung sah (Approved) — hanya Izin & Sakit yang butuh persetujuan Admin
     const approval = 'Approved';
@@ -5757,7 +6122,7 @@
       };
       store.attendanceLogs.push(existing);
     }
-    if (mode === 'in') { existing.checkIn = nowTime; existing.lateMinutes = lateMinutes; existing.status = finalStatus; if (pendingSelfieDataUrl) existing.selfieIn = pendingSelfieDataUrl; }
+    if (mode === 'in') { existing.checkIn = nowTime; existing.lateMinutes = lateMinutes; existing.status = finalStatus; if (shiftDef) { existing.shiftId = shiftDef.id; existing.shiftName = shiftDef.short; existing.shiftStart = refWorkStart; existing.shiftEnd = refWorkEnd; } if (pendingSelfieDataUrl) existing.selfieIn = pendingSelfieDataUrl; }
     else if (mode === 'out') { existing.checkOut = nowTime; if (pendingSelfieDataUrl) existing.selfieOut = pendingSelfieDataUrl; }
     else if (mode === 'ot_start') { existing.otStart = nowTime; if (!existing.status) existing.status = 'Hadir'; if (pendingSelfieDataUrl && !existing.selfieIn) existing.selfieIn = pendingSelfieDataUrl; }
     else if (mode === 'ot_end') {
@@ -5842,6 +6207,8 @@
     }
     ensureAttendanceState(store);
     const c = store.attendanceConfig;
+    const division = document.getElementById('empDivisionInput')?.value || 'produksi';
+    const mbVal = parseFloat(document.getElementById('empMonthlyBaseInput')?.value);
     const wStart = document.getElementById('empWorkStartInput')?.value || c.workStartTime || '07:00';
     const wEnd = document.getElementById('empWorkEndInput')?.value || c.workEndTime || '17:00';
     const hrVal = parseFloat(document.getElementById('empHourlyRateInput')?.value);
@@ -5850,6 +6217,8 @@
     store.employees.push({
       id: 'emp_' + Date.now(),
       name, role, username, password,
+      division,
+      monthlyBaseSalary: Number.isFinite(mbVal) && mbVal >= 0 ? Math.round(mbVal) : 0,
       workStartTime: wStart,
       workEndTime: wEnd,
       hourlyRate: Number.isFinite(hrVal) && hrVal >= 0 ? hrVal : (c.hourlyRate || 9000),
@@ -5858,7 +6227,7 @@
       active: true
     });
     persistStoreAndSync();
-    ['empNameInput','empRoleInput','empUserInput','empPassInput','empHourlyRateInput','empOvertimeRateInput','empLatePenaltyInput'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+    ['empNameInput','empRoleInput','empUserInput','empPassInput','empMonthlyBaseInput','empHourlyRateInput','empOvertimeRateInput','empLatePenaltyInput'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
     renderAttendanceModule();
     if (typeof showToast === 'function') showToast(`Akun karyawan ${username} (${wStart}–${wEnd}) ditambahkan.`);
   });
@@ -5869,11 +6238,15 @@
     document.querySelectorAll('#perEmpRateConfigTableBody tr[data-emp-rate-row]').forEach(tr => {
       const emp = store.employees.find(e => e.id === tr.dataset.empRateRow);
       if (!emp) return;
+      const divV = tr.querySelector('[data-f="division"]')?.value;
+      const mbV = parseFloat(tr.querySelector('[data-f="monthlyBaseSalary"]')?.value);
       const ws = tr.querySelector('[data-f="workStartTime"]')?.value;
       const we = tr.querySelector('[data-f="workEndTime"]')?.value;
       const hr = parseFloat(tr.querySelector('[data-f="hourlyRate"]')?.value);
       const ot = parseFloat(tr.querySelector('[data-f="overtimeRate"]')?.value);
       const lp = parseFloat(tr.querySelector('[data-f="latePenaltyPerMin"]')?.value);
+      if (divV) emp.division = divV;
+      if (Number.isFinite(mbV) && mbV >= 0) emp.monthlyBaseSalary = Math.round(mbV);
       if (ws) emp.workStartTime = ws;
       if (we) emp.workEndTime = we;
       if (Number.isFinite(hr) && hr >= 0) emp.hourlyRate = hr;
@@ -5954,23 +6327,790 @@
     renderPayrollSummary();
   });
 
+  document.getElementById('attShiftSelect')?.addEventListener('change', () => renderAttendanceModule());
+
   document.getElementById('btnExportPayrollCsv')?.addEventListener('click', () => {
     renderPayrollSummary();
     const fromDate = document.getElementById('payrollFromDate')?.value || '';
     const toDate = document.getElementById('payrollToDate')?.value || '';
-    const rows = [['Karyawan','Dari','Sampai','Hari','Telat(Menit)','Jam Reguler','Jam Lembur','Gaji Reguler','Potongan Telat','Gaji Lembur','Gaji Bersih']];
-    document.getElementById('payrollSummaryBody')?.querySelectorAll('tr').forEach(tr => {
-      const tds = [...tr.querySelectorAll('td')].map(td => td.textContent.trim());
-      if (tds.length >= 8) {
-        const [hReg, hOt] = tds[3].split('/').map(s => s.replace('j','').trim());
-        rows.push([tds[0], fromDate, toDate, tds[1], tds[2], hReg||0, hOt||0, tds[4], tds[5], tds[6], tds[7]]);
-      }
+    const rows = [['Karyawan','Divisi','Dari','Sampai','Hari','Telat(Menit)','Jam Reguler','Jam Lembur','Gaji Pokok/Reg','Potongan Telat','Gaji Lembur','Bonus Manual','Gaji Bersih']];
+    lastPayrollRowsCache.forEach(r => {
+      rows.push([
+        r.name, r.division === 'tiktok_shop' ? 'TikTok Shop' : 'Produksi',
+        fromDate, toDate, r.days, r.lateMins, r.regHours.toFixed(1), r.otHours.toFixed(1),
+        r.regPay, r.lateDed, r.otPay, r.bonus || 0, r.total
+      ]);
     });
     const csv = rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob); const a = document.createElement('a');
     a.href = url; a.download = `Rekap_Gaji_CV_TANIH_AMANAH99_${fromDate}_sd_${toDate}.csv`; a.click(); URL.revokeObjectURL(url);
   });
+
+  // ===== ENGINE SLIP GAJI THERMAL A6 (105mm x 148mm) =====
+  function buildSlipA6Html(r) {
+    const printedAt = new Date().toLocaleString('id-ID', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+    const divLabel = r.division === 'tiktok_shop' ? 'DIVISI TIKTOK SHOP' : 'DIVISI PRODUKSI / UMUM';
+    const baseLabel = r.monthlyBaseSalary > 0 ? 'Gaji Pokok (1 Bln)' : `Gaji Reguler (${r.regHours.toFixed(1)} jam)`;
+    return `
+      <div style="text-align:center;border-bottom:2px solid #000;padding-bottom:6px;margin-bottom:8px;">
+        <div style="font-size:15px;font-weight:900;letter-spacing:0.5px;">RENG TANIH 99</div>
+        <div style="font-size:10px;font-weight:700;">CV TANIH AMANAH99 • WA 0813-3970-0367</div>
+        <div style="margin-top:4px;font-size:11px;font-weight:900;border:1px solid #000;display:inline-block;padding:1px 8px;">SLIP GAJI KARYAWAN</div>
+      </div>
+      <table style="width:100%;font-size:11px;border-collapse:collapse;margin-bottom:8px;">
+        <tr><td style="padding:2px 0;">Nama</td><td style="text-align:right;font-weight:900;">${r.name}</td></tr>
+        <tr><td style="padding:2px 0;">Jabatan</td><td style="text-align:right;">${r.role || 'Staf'}</td></tr>
+        <tr><td style="padding:2px 0;">Divisi</td><td style="text-align:right;font-weight:700;">${divLabel}</td></tr>
+        <tr><td style="padding:2px 0;">Periode</td><td style="text-align:right;">${r.fromDate || '-'} s/d ${r.toDate || '-'}</td></tr>
+        <tr><td style="padding:2px 0;">Kehadiran</td><td style="text-align:right;">${r.days} hari (${r.regHours.toFixed(1)}j reg / ${r.otHours.toFixed(1)}j OT)</td></tr>
+      </table>
+      <div style="border-top:1px dashed #000;border-bottom:1px dashed #000;padding:6px 0;margin-bottom:8px;">
+        <table style="width:100%;font-size:11px;border-collapse:collapse;">
+          <tr><td style="padding:3px 0;">${baseLabel}</td><td style="text-align:right;font-weight:700;">${safeFmtRp(r.regPay)}</td></tr>
+          <tr><td style="padding:3px 0;">Gaji Lembur (${r.otHours.toFixed(1)} jam)</td><td style="text-align:right;font-weight:700;">${safeFmtRp(r.otPay)}</td></tr>
+          <tr><td style="padding:3px 0;">Bonus Manual</td><td style="text-align:right;font-weight:700;">+${safeFmtRp(r.bonus || 0)}</td></tr>
+          <tr><td style="padding:3px 0;">Potongan Telat (${r.lateMins} mnt)</td><td style="text-align:right;font-weight:700;">-${safeFmtRp(r.lateDed)}</td></tr>
+        </table>
+      </div>
+      <div style="border:2px solid #000;padding:6px 8px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;">
+        <span style="font-size:11px;font-weight:900;">TOTAL DITERIMA</span>
+        <span style="font-size:15px;font-weight:900;">${safeFmtRp(r.total)}</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:10px;text-align:center;margin-top:14px;">
+        <div style="width:45%;"><div>Admin / Owner</div><div style="margin-top:28px;border-top:1px solid #000;padding-top:2px;">CV Tanih Amanah99</div></div>
+        <div style="width:45%;"><div>Penerima</div><div style="margin-top:28px;border-top:1px solid #000;padding-top:2px;">${r.name}</div></div>
+      </div>
+      <div style="text-align:center;font-size:9px;margin-top:10px;color:#333;">Dicetak: ${printedAt}</div>
+    `;
+  }
+
+  function openSlipGajiA6Modal(row) {
+    activeSlipRowData = row;
+    const prev = document.getElementById('slipGajiA6Preview');
+    if (prev) prev.innerHTML = buildSlipA6Html(row);
+    document.getElementById('modalSlipGajiA6')?.classList.remove('hidden');
+  }
+
+  document.getElementById('btnCloseSlipA6Modal')?.addEventListener('click', () => {
+    document.getElementById('modalSlipGajiA6')?.classList.add('hidden');
+  });
+
+  document.getElementById('btnPrintSlipA6')?.addEventListener('click', () => {
+    if (!activeSlipRowData) return;
+    const w = window.open('', '_blank', 'width=440,height=640');
+    if (!w) {
+      if (typeof showToast === 'function') showToast('Izinkan popup browser untuk membuka jendela cetak A6.', '🖨️');
+      return;
+    }
+    w.document.write(`<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>Slip Gaji A6 - ${activeSlipRowData.name}</title>
+      <style>
+        @page { size: 105mm 148mm; margin: 4mm; }
+        body { font-family: 'Courier New', Courier, monospace; color: #000; background: #fff; margin: 0; padding: 4mm; width: 97mm; box-sizing: border-box; }
+        @media print { body { width: 100%; padding: 0; } }
+      </style>
+    </head><body>${buildSlipA6Html(activeSlipRowData)}
+    <script>window.onload = function(){ setTimeout(function(){ window.print(); }, 250); };<\/script>
+    <script>if ('serviceWorker' in navigator && location.protocol.startsWith('http')) { window.addEventListener('load', () => { navigator.serviceWorker.register('/sw.js').catch(() => {}); }); }</script>
+</body></html>`);
+    w.document.close();
+  });
+
+  document.getElementById('btnBtDirectSlipA6')?.addEventListener('click', async () => {
+    if (!activeSlipRowData) return;
+    const r = activeSlipRowData;
+    if (!navigator.bluetooth) {
+      if (typeof showToast === 'function') showToast('Browser ini belum mendukung Web Bluetooth BLE. Gunakan tombol "Cetak A6" atau "Simpan PNG" via RawBT.', '📶');
+      return;
+    }
+    try {
+      const device = await navigator.bluetooth.requestDevice({
+        acceptAllDevices: true,
+        optionalServices: ['000018f0-0000-1000-8000-00805f9b34fb', 'e7810a71-73ae-499d-8c15-faa9aef0c3f2', '49535343-fe7d-4ae5-8fa9-9fafd205e455']
+      });
+      const server = await device.gatt.connect();
+      const services = await server.getPrimaryServices();
+      let charTarget = null;
+      for (const svc of services) {
+        const chars = await svc.getCharacteristics();
+        for (const ch of chars) {
+          if (ch.properties.write || ch.properties.writeWithoutResponse) { charTarget = ch; break; }
+        }
+        if (charTarget) break;
+      }
+      if (!charTarget) throw new Error('Karakteristik tulis printer tidak ditemukan.');
+      const padLine = (l, v) => {
+        const w = 32;
+        const space = Math.max(1, w - l.length - v.length);
+        return l + ' '.repeat(space) + v + '\n';
+      };
+      const txt = [
+        '\x1B\x40\x1B\x61\x01',
+        'RENG TANIH 99\n',
+        'CV TANIH AMANAH99\n',
+        'SLIP GAJI KARYAWAN\n',
+        '--------------------------------\n',
+        '\x1B\x61\x00',
+        padLine('Nama:', r.name),
+        padLine('Divisi:', r.division === 'tiktok_shop' ? 'TikTok Shop' : 'Produksi'),
+        padLine('Periode:', `${r.fromDate || ''}..${(r.toDate || '').slice(5)}`),
+        padLine('Hadir:', `${r.days} hr (${r.regHours.toFixed(1)}j)`),
+        '--------------------------------\n',
+        padLine(r.monthlyBaseSalary > 0 ? 'Gaji Pokok:' : 'Gaji Reg:', safeFmtRp(r.regPay)),
+        padLine('Lembur:', safeFmtRp(r.otPay)),
+        padLine('Bonus:', '+' + safeFmtRp(r.bonus || 0)),
+        padLine(`Telat(${r.lateMins}m):`, '-' + safeFmtRp(r.lateDed)),
+        '================================\n',
+        padLine('TOTAL:', safeFmtRp(r.total)),
+        '================================\n\n',
+        'Ttd Admin         Ttd Penerima\n\n\n',
+        '--------------------------------\n\n\n'
+      ].join('');
+      const bytes = new TextEncoder().encode(txt);
+      for (let i = 0; i < bytes.length; i += 100) {
+        const chunk = bytes.slice(i, i + 100);
+        if (charTarget.properties.writeWithoutResponse) await charTarget.writeValueWithoutResponse(chunk);
+        else await charTarget.writeValue(chunk);
+      }
+      if (typeof showToast === 'function') showToast('Slip gaji terkirim ke printer Bluetooth!', '🖨️');
+    } catch (err) {
+      if (typeof showToast === 'function') showToast('Bluetooth BLE gagal/dibatalkan. Gunakan "Cetak A6" atau "Simpan PNG" (RawBT).', 'ℹ️');
+    }
+  });
+
+  document.getElementById('btnSaveSlipA6Png')?.addEventListener('click', () => {
+    if (!activeSlipRowData) return;
+    const r = activeSlipRowData;
+    const canvas = document.createElement('canvas');
+    canvas.width = 630; canvas.height = 888; // A6 105x148mm @ 150 DPI
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = '#000000';
+    ctx.textBaseline = 'top';
+
+    let y = 34;
+    const centerText = (t, font, dy) => { ctx.font = font; ctx.textAlign = 'center'; ctx.fillText(t, 315, y); y += dy; };
+    const rowText = (l, v, font, dy) => { ctx.font = font; ctx.textAlign = 'left'; ctx.fillText(l, 36, y); ctx.textAlign = 'right'; ctx.fillText(v, 594, y); y += dy; };
+    const line = (thick, dy) => { ctx.fillRect(36, y, 558, thick); y += dy; };
+
+    centerText('RENG TANIH 99', 'bold 30px monospace', 36);
+    centerText('CV TANIH AMANAH99 • WA 0813-3970-0367', '18px monospace', 28);
+    centerText('=== SLIP GAJI KARYAWAN ===', 'bold 21px monospace', 36);
+    line(3, 22);
+
+    rowText('Nama', r.name, 'bold 21px monospace', 32);
+    rowText('Jabatan', r.role || 'Staf', '20px monospace', 30);
+    rowText('Divisi', r.division === 'tiktok_shop' ? 'TikTok Shop' : 'Produksi / Umum', 'bold 20px monospace', 30);
+    rowText('Periode', `${r.fromDate || '-'} s/d ${r.toDate || '-'}`, '18px monospace', 30);
+    rowText('Kehadiran', `${r.days} hari (${r.regHours.toFixed(1)}j / OT ${r.otHours.toFixed(1)}j)`, '18px monospace', 36);
+    line(2, 24);
+
+    const baseLbl = r.monthlyBaseSalary > 0 ? 'Gaji Pokok (1 Bln)' : `Gaji Reguler (${r.regHours.toFixed(1)}j)`;
+    rowText(baseLbl, safeFmtRp(r.regPay), '21px monospace', 36);
+    rowText(`Gaji Lembur (${r.otHours.toFixed(1)}j)`, safeFmtRp(r.otPay), '21px monospace', 36);
+    rowText('Bonus Manual', '+' + safeFmtRp(r.bonus || 0), 'bold 21px monospace', 36);
+    rowText(`Potongan Telat (${r.lateMins}m)`, '-' + safeFmtRp(r.lateDed), '21px monospace', 42);
+    line(3, 26);
+
+    ctx.strokeStyle = '#000000'; ctx.lineWidth = 3;
+    ctx.strokeRect(36, y - 6, 558, 62);
+    rowText('TOTAL DITERIMA', safeFmtRp(r.total), 'bold 28px monospace', 82);
+
+    y += 40;
+    ctx.font = '18px monospace'; ctx.textAlign = 'center';
+    ctx.fillText('Admin / Owner', 165, y);
+    ctx.fillText('Penerima', 465, y);
+    y += 95;
+    ctx.fillRect(65, y, 200, 2);
+    ctx.fillRect(365, y, 200, 2);
+    y += 10;
+    ctx.fillText('CV Tanih Amanah99', 165, y);
+    ctx.fillText(r.name, 465, y);
+
+    const a = document.createElement('a');
+    a.href = canvas.toDataURL('image/png');
+    a.download = `Slip_Gaji_A6_${(r.name || 'Karyawan').replace(/[^a-zA-Z0-9_-]/g, '_')}.png`;
+    a.click();
+    if (typeof showToast === 'function') showToast('Slip Gaji A6 PNG tersimpan — siap cetak via RawBT / Bluetooth Print!', '🖼️');
+  });
+
+  // ===== PAPER SIZE TOGGLE (A6 vs 80MM) UNTUK SLIP GAJI =====
+  let slipPaperMode = 'A6'; // 'A6' | '80MM'
+  function applySlipPaperUi() {
+    const prev = document.getElementById('slipGajiA6Preview');
+    const bA6 = document.getElementById('btnSlipPaperA6');
+    const b80 = document.getElementById('btnSlipPaper80');
+    const is80 = slipPaperMode === '80MM';
+    if (prev) {
+      prev.style.maxWidth = is80 ? '272px' : '340px';
+      prev.style.fontSize = is80 ? '10px' : '11px';
+    }
+    if (bA6) bA6.className = !is80 ? 'px-3 py-1 rounded-full text-xs font-extrabold bg-[#111318] text-[#F5B942] shadow-sm' : 'px-3 py-1 rounded-full text-xs font-extrabold bg-white text-slate-700 border border-slate-300';
+    if (b80) b80.className = is80 ? 'px-3 py-1 rounded-full text-xs font-extrabold bg-[#111318] text-[#F5B942] shadow-sm' : 'px-3 py-1 rounded-full text-xs font-extrabold bg-white text-slate-700 border border-slate-300';
+  }
+  document.getElementById('btnSlipPaperA6')?.addEventListener('click', () => { slipPaperMode = 'A6'; applySlipPaperUi(); });
+  document.getElementById('btnSlipPaper80')?.addEventListener('click', () => { slipPaperMode = '80MM'; applySlipPaperUi(); });
+
+  // Override print & PNG buttons on Slip Gaji to honor slipPaperMode (A6 vs 80mm)
+  document.getElementById('btnPrintSlipA6')?.replaceWith(document.getElementById('btnPrintSlipA6').cloneNode(true));
+  document.getElementById('btnPrintSlipA6')?.addEventListener('click', () => {
+    if (!activeSlipRowData) return;
+    const is80 = slipPaperMode === '80MM';
+    const w = window.open('', '_blank', is80 ? 'width=340,height=600' : 'width=440,height=640');
+    if (!w) { if (typeof showToast === 'function') showToast('Izinkan popup browser untuk mencetak.', '🖨️'); return; }
+    w.document.write(`<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>Slip Gaji ${slipPaperMode} - ${activeSlipRowData.name}</title>
+      <style>
+        @page { size: ${is80 ? '80mm auto' : '105mm 148mm'}; margin: ${is80 ? '2mm' : '4mm'}; }
+        body { font-family: 'Courier New', Courier, monospace; color: #000; background: #fff; margin: 0; padding: ${is80 ? '2mm' : '4mm'}; width: ${is80 ? '72mm' : '97mm'}; font-size: ${is80 ? '10px' : '11px'}; box-sizing: border-box; }
+        @media print { body { width: 100%; padding: 0; } }
+      </style>
+    </head><body>${buildSlipA6Html(activeSlipRowData)}
+    <script>window.onload = function(){ setTimeout(function(){ window.print(); }, 250); };<\/script>
+    </body></html>`);
+    w.document.close();
+  });
+
+  // ===== ENGINE CETAK NOTA PENJUALAN & TAGIHAN PIUTANG THERMAL (A6 & 80MM) =====
+  let notaPaperMode = 'A6';
+  let activeNotaData = null;
+
+  function applyNotaPaperUi() {
+    const prev = document.getElementById('notaThermalPreview');
+    const bA6 = document.getElementById('btnNotaPaperA6');
+    const b80 = document.getElementById('btnNotaPaper80');
+    const is80 = notaPaperMode === '80MM';
+    if (prev) {
+      prev.style.maxWidth = is80 ? '272px' : '340px';
+      prev.style.fontSize = is80 ? '10px' : '11px';
+    }
+    if (bA6) bA6.className = !is80 ? 'px-3 py-1 rounded-full text-xs font-extrabold bg-[#111318] text-[#F5B942] shadow-sm' : 'px-3 py-1 rounded-full text-xs font-extrabold bg-white text-slate-700 border border-slate-300';
+    if (b80) b80.className = is80 ? 'px-3 py-1 rounded-full text-xs font-extrabold bg-[#111318] text-[#F5B942] shadow-sm' : 'px-3 py-1 rounded-full text-xs font-extrabold bg-white text-slate-700 border border-slate-300';
+  }
+  document.getElementById('btnNotaPaperA6')?.addEventListener('click', () => { notaPaperMode = 'A6'; applyNotaPaperUi(); });
+  document.getElementById('btnNotaPaper80')?.addEventListener('click', () => { notaPaperMode = '80MM'; applyNotaPaperUi(); });
+
+  function buildNotaThermalHtml(d) {
+    const bankInfo = store?.waConfig?.bankInfo || 'WA Admin: 0813-3970-0367';
+    const printedAt = new Date().toLocaleString('id-ID', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+    return `
+      <div style="text-align:center;border-bottom:2px solid #000;padding-bottom:6px;margin-bottom:8px;">
+        <div style="font-size:15px;font-weight:900;">RENG TANIH 99</div>
+        <div style="font-size:10px;font-weight:700;">CV TANIH AMANAH99 • WA 0813-3970-0367</div>
+        <div style="margin-top:4px;font-size:11px;font-weight:900;border:1px solid #000;display:inline-block;padding:1px 8px;">${d.title}</div>
+      </div>
+      <table style="width:100%;font-size:11px;border-collapse:collapse;margin-bottom:8px;">
+        <tr><td style="padding:2px 0;">Tanggal</td><td style="text-align:right;font-weight:700;">${d.date || '-'}</td></tr>
+        <tr><td style="padding:2px 0;">Pelanggan/Mitra</td><td style="text-align:right;font-weight:900;">${d.party || '-'}</td></tr>
+        ${d.dueDate ? `<tr><td style="padding:2px 0;">Jatuh Tempo</td><td style="text-align:right;font-weight:900;">${d.dueDate}</td></tr>` : ''}
+      </table>
+      <div style="border-top:1px dashed #000;border-bottom:1px dashed #000;padding:6px 0;margin-bottom:8px;">
+        <div style="font-weight:700;margin-bottom:4px;">Keterangan:</div>
+        <div style="margin-bottom:6px;">${d.note || '-'}</div>
+        <table style="width:100%;font-size:11px;border-collapse:collapse;">
+          <tr><td style="padding:2px 0;">Total Nilai Nota</td><td style="text-align:right;font-weight:700;">${safeFmtRp(d.totalAmount)}</td></tr>
+          ${d.paidAmount > 0 ? `<tr><td style="padding:2px 0;">Sudah Dibayar / DP</td><td style="text-align:right;font-weight:700;">${safeFmtRp(d.paidAmount)}</td></tr>` : ''}
+        </table>
+      </div>
+      <div style="border:2px solid #000;padding:6px 8px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;">
+        <span style="font-size:11px;font-weight:900;">${d.balanceLabel}</span>
+        <span style="font-size:15px;font-weight:900;">${safeFmtRp(d.balanceAmount)}</span>
+      </div>
+      <div style="font-size:10px;text-align:center;border-top:1px dashed #000;padding-top:6px;">
+        <div style="font-weight:700;">Info Pembayaran:</div>
+        <div>${bankInfo}</div>
+        <div style="margin-top:6px;font-size:9px;">Terima kasih atas kepercayaan Anda • ${printedAt}</div>
+      </div>
+    `;
+  }
+
+  function openNotaThermalModal(data) {
+    activeNotaData = data;
+    const prev = document.getElementById('notaThermalPreview');
+    if (prev) prev.innerHTML = buildNotaThermalHtml(data);
+    applyNotaPaperUi();
+    document.getElementById('modalNotaThermal')?.classList.remove('hidden');
+  }
+  document.getElementById('btnCloseNotaModal')?.addEventListener('click', () => document.getElementById('modalNotaThermal')?.classList.add('hidden'));
+
+  document.getElementById('btnPrintNotaThermal')?.addEventListener('click', () => {
+    if (!activeNotaData) return;
+    const is80 = notaPaperMode === '80MM';
+    const w = window.open('', '_blank', is80 ? 'width=340,height=580' : 'width=440,height=640');
+    if (!w) { if (typeof showToast === 'function') showToast('Izinkan popup browser untuk mencetak nota.', '🖨️'); return; }
+    w.document.write(`<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>${activeNotaData.title} - ${activeNotaData.party}</title>
+      <style>
+        @page { size: ${is80 ? '80mm auto' : '105mm 148mm'}; margin: ${is80 ? '2mm' : '4mm'}; }
+        body { font-family: 'Courier New', Courier, monospace; color: #000; background: #fff; margin: 0; padding: ${is80 ? '2mm' : '4mm'}; width: ${is80 ? '72mm' : '97mm'}; font-size: ${is80 ? '10px' : '11px'}; box-sizing: border-box; }
+        @media print { body { width: 100%; padding: 0; } }
+      </style>
+    </head><body>${buildNotaThermalHtml(activeNotaData)}
+    <script>window.onload = function(){ setTimeout(function(){ window.print(); }, 250); };<\/script>
+    </body></html>`);
+    w.document.close();
+  });
+
+  document.getElementById('btnBtDirectNota')?.addEventListener('click', async () => {
+    if (!activeNotaData) return;
+    const d = activeNotaData;
+    if (!navigator.bluetooth) {
+      if (typeof showToast === 'function') showToast('Gunakan tombol "Cetak" atau "Simpan PNG" (RawBT) untuk printer Bluetooth klasik.', '📶');
+      return;
+    }
+    try {
+      const device = await navigator.bluetooth.requestDevice({
+        acceptAllDevices: true,
+        optionalServices: ['000018f0-0000-1000-8000-00805f9b34fb', 'e7810a71-73ae-499d-8c15-faa9aef0c3f2', '49535343-fe7d-4ae5-8fa9-9fafd205e455']
+      });
+      const server = await device.gatt.connect();
+      const services = await server.getPrimaryServices();
+      let charTarget = null;
+      for (const svc of services) {
+        const chars = await svc.getCharacteristics();
+        for (const ch of chars) { if (ch.properties.write || ch.properties.writeWithoutResponse) { charTarget = ch; break; } }
+        if (charTarget) break;
+      }
+      if (!charTarget) throw new Error('Karakteristik tulis tidak ditemukan');
+      const padL = (l, v) => l + ' '.repeat(Math.max(1, 32 - l.length - v.length)) + v + '\n';
+      const txt = [
+        '\x1B\x40\x1B\x61\x01',
+        'RENG TANIH 99\nCV TANIH AMANAH99\n',
+        d.title + '\n--------------------------------\n',
+        '\x1B\x61\x00',
+        padL('Tanggal:', d.date || '-'),
+        padL('Mitra:', (d.party || '-').slice(0, 22)),
+        d.dueDate ? padL('Tempo:', d.dueDate) : '',
+        'Ket: ' + (d.note || '-').slice(0, 56) + '\n',
+        '--------------------------------\n',
+        padL('Total Nota:', safeFmtRp(d.totalAmount)),
+        d.paidAmount > 0 ? padL('Dibayar:', safeFmtRp(d.paidAmount)) : '',
+        '================================\n',
+        padL(d.balanceLabel.slice(0, 14) + ':', safeFmtRp(d.balanceAmount)),
+        '================================\n',
+        'Terima kasih!\n\n\n'
+      ].join('');
+      const bytes = new TextEncoder().encode(txt);
+      for (let i = 0; i < bytes.length; i += 100) {
+        const chunk = bytes.slice(i, i + 100);
+        if (charTarget.properties.writeWithoutResponse) await charTarget.writeValueWithoutResponse(chunk);
+        else await charTarget.writeValue(chunk);
+      }
+      if (typeof showToast === 'function') showToast('Nota terkirim ke printer Bluetooth!', '🖨️');
+    } catch (_) {
+      if (typeof showToast === 'function') showToast('Bluetooth BLE gagal/dibatalkan. Gunakan "Cetak" atau "Simpan PNG" (RawBT).', 'ℹ️');
+    }
+  });
+
+  document.getElementById('btnSaveNotaPng')?.addEventListener('click', () => {
+    if (!activeNotaData) return;
+    const d = activeNotaData;
+    const is80 = notaPaperMode === '80MM';
+    const canvas = document.createElement('canvas');
+    canvas.width = is80 ? 576 : 630;
+    canvas.height = is80 ? 720 : 840;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = '#000000'; ctx.textBaseline = 'top';
+    const W = canvas.width, pad = 32;
+    let y = 30;
+    const cT = (t, f, dy) => { ctx.font = f; ctx.textAlign = 'center'; ctx.fillText(t, W / 2, y); y += dy; };
+    const rT = (l, v, f, dy) => { ctx.font = f; ctx.textAlign = 'left'; ctx.fillText(l, pad, y); ctx.textAlign = 'right'; ctx.fillText(v, W - pad, y); y += dy; };
+    const ln = (th, dy) => { ctx.fillRect(pad, y, W - pad * 2, th); y += dy; };
+    cT('RENG TANIH 99', 'bold 30px monospace', 36);
+    cT('CV TANIH AMANAH99 • WA 0813-3970-0367', '17px monospace', 28);
+    cT(`=== ${d.title} ===`, 'bold 20px monospace', 36);
+    ln(3, 22);
+    rT('Tanggal', d.date || '-', '20px monospace', 32);
+    rT('Mitra', (d.party || '-').slice(0, 26), 'bold 20px monospace', 32);
+    if (d.dueDate) rT('Jatuh Tempo', d.dueDate, 'bold 20px monospace', 32);
+    ln(2, 22);
+    ctx.font = '19px monospace'; ctx.textAlign = 'left';
+    ctx.fillText('Ket: ' + (d.note || '-').slice(0, 40), pad, y); y += 36;
+    rT('Total Nilai Nota', safeFmtRp(d.totalAmount), '21px monospace', 34);
+    if (d.paidAmount > 0) rT('Sudah Dibayar/DP', safeFmtRp(d.paidAmount), '21px monospace', 34);
+    ln(3, 24);
+    ctx.strokeStyle = '#000'; ctx.lineWidth = 3; ctx.strokeRect(pad, y - 6, W - pad * 2, 60);
+    rT(d.balanceLabel, safeFmtRp(d.balanceAmount), 'bold 25px monospace', 78);
+    cT(store?.waConfig?.bankInfo || 'WA Admin: 0813-3970-0367', '16px monospace', 26);
+    cT('Terima kasih atas kepercayaan Anda', '16px monospace', 24);
+    const a = document.createElement('a');
+    a.href = canvas.toDataURL('image/png');
+    a.download = `Nota_${notaPaperMode}_${(d.party || 'Pelanggan').replace(/[^a-zA-Z0-9_-]/g, '_')}.png`;
+    a.click();
+    if (typeof showToast === 'function') showToast(`Nota ${notaPaperMode} PNG tersimpan — siap cetak RawBT / kirim WA!`, '🖼️');
+  });
+
+  // Delegated click for Cetak Nota on Journal & Hutang/Piutang + 1-Click Tagih WA
+  document.addEventListener('click', (e) => {
+    const btnTxNota = e.target.closest('[data-print-tx-nota]');
+    if (btnTxNota) {
+      const appState = typeof getActivePeriod === 'function' ? getActivePeriod() : null;
+      const tx = appState?.transactions?.find(t => t.id === btnTxNota.dataset.printTxNota);
+      if (tx) {
+        const isCredit = tx.type === 'SALE_CREDIT' || tx.type === 'EXPENSE_CREDIT';
+        openNotaThermalModal({
+          title: tx.type === 'SALE_CASH' ? 'NOTA PENJUALAN TUNAI' : (tx.type === 'SALE_CREDIT' ? 'FAKTUR PIUTANG' : 'BUKTI TRANSAKSI'),
+          date: tx.date, party: tx.party, note: tx.note || tx.category,
+          totalAmount: Number(tx.amount || 0),
+          paidAmount: isCredit ? Number(tx.dpAmount || 0) : Number(tx.amount || 0),
+          balanceLabel: isCredit ? 'SISA TAGIHAN' : 'TOTAL LUNAS',
+          balanceAmount: isCredit ? Math.max(0, Number(tx.amount || 0) - Number(tx.dpAmount || 0)) : Number(tx.amount || 0)
+        });
+      }
+      return;
+    }
+    const btnDebtNota = e.target.closest('[data-print-debt-nota]');
+    if (btnDebtNota) {
+      const [kind, id] = String(btnDebtNota.dataset.printDebtNota || '').split(':');
+      const appState = typeof getActivePeriod === 'function' ? getActivePeriod() : null;
+      const list = kind === 'rec' ? (appState?.receivables || []) : (appState?.payables || []);
+      const item = list.find(x => x.id === id);
+      if (item) {
+        const rem = Math.max(0, Number(item.initialAmount || 0) - Number(item.paidInMonth2 || 0));
+        const paid = Number(item.dpAmount || 0) + Number(item.paidInMonth2 || 0);
+        openNotaThermalModal({
+          title: kind === 'rec' ? 'TAGIHAN PIUTANG' : 'BUKTI BON HUTANG',
+          date: item.date, dueDate: item.dueDate || '', party: item.party, note: item.description,
+          totalAmount: Number(item.totalInvoiceAmount || item.initialAmount || 0),
+          paidAmount: paid,
+          balanceLabel: rem > 0 ? 'SISA TAGIHAN' : 'STATUS LUNAS',
+          balanceAmount: rem
+        });
+      }
+      return;
+    }
+    const btnWaRemind = e.target.closest('[data-wa-remind-rec]');
+    if (btnWaRemind) {
+      const appState = typeof getActivePeriod === 'function' ? getActivePeriod() : null;
+      const rec = appState?.receivables?.find(x => x.id === btnWaRemind.dataset.waRemindRec);
+      if (!rec) return;
+      const rem = Math.max(0, Number(rec.initialAmount || 0) - Number(rec.paidInMonth2 || 0));
+      let phone = String(rec.phone || '').replace(/[^0-9]/g, '');
+      if (phone.startsWith('0')) phone = '62' + phone.slice(1);
+      const bankInfo = store?.waConfig?.bankInfo || 'Hubungi Admin WA 0813-3970-0367';
+      const msg = `Halo Bapak/Ibu *${rec.party}*,\n\nKami dari *RENG TANIH 99 (CV TANIH AMANAH99)* mengingatkan tagihan piutang:${rec.dueDate ? `\n• Jatuh Tempo: *${rec.dueDate}*` : ''}\n• Keterangan: ${rec.description || 'Nota Bawang Goreng'}\n• Sisa Tagihan: *${safeFmtRp(rem)}*\n\nPembayaran melalui:\n${bankInfo}\n\nTerima kasih atas kerja samanya 🙏`;
+      const waUrl = phone ? `https://wa.me/${phone}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+      window.open(waUrl, '_blank', 'noopener,noreferrer');
+    }
+  });
+
+  // Auto-Tagih WA Jatuh Tempo Button (Calls /api/wa-auto-remind)
+  document.getElementById('btnRunAutoWaRemind')?.addEventListener('click', async () => {
+    if (typeof showToast === 'function') showToast('🚀 Mengecek jatuh tempo & mengirim WA otomatis...', '📡');
+    try {
+      const r = await fetch('/api/wa-auto-remind', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ vault: 'owner_admin_cv_tanih_amanah99_v2', fonnteToken: store?.waConfig?.fonnteToken || '' })
+      });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || j.ok === false) {
+        if (typeof showToast === 'function') showToast(j.error || 'Gagal kirim WA otomatis. Pastikan Token Fonnte sudah diisi di Pengaturan Bot WA.', '⚠️');
+        return;
+      }
+      if (typeof showToast === 'function') showToast(`Auto-Tagih selesai: ${j.sentCount || 0} pesan WA terkirim!`, '✅');
+    } catch (_) {
+      if (typeof showToast === 'function') showToast('Endpoint /api/wa-auto-remind hanya aktif setelah di-deploy ke Vercel / VPS.', 'ℹ️');
+    }
+  });
+
+  // ===== ANTREAN NOTA BOT CS WHATSAPP (SETUJUI, EDIT, HAPUS) =====
+  function ensureWaState() {
+    if (typeof store === 'undefined' || !store) return;
+    if (!Array.isArray(store.waInboxQueue)) store.waInboxQueue = [];
+    if (!store.waConfig || typeof store.waConfig !== 'object') {
+      store.waConfig = { fonnteToken: '', bankInfo: '', autoRemindEnabled: true };
+    }
+    if (!store.tiktokCommissionCfg || typeof store.tiktokCommissionCfg !== 'object') {
+      store.tiktokCommissionCfg = { targetVideos: 30, bonusPerVideo: 5000, bonusHitTarget: 100000, omzetPct: 2, omzetByEmp: {} };
+    }
+  }
+
+  function renderWaInboxQueue() {
+    if (typeof store === 'undefined' || !store) return;
+    ensureWaState();
+    const pending = store.waInboxQueue.filter(x => x && x.status === 'pending');
+    const badge = document.getElementById('waInboxPendingBadge');
+    if (badge) {
+      badge.textContent = `${pending.length} Menunggu`;
+      badge.className = pending.length > 0
+        ? 'px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-100 text-rose-800 border border-rose-300'
+        : 'px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-800 border border-emerald-300';
+    }
+    const tokEl = document.getElementById('waFonnteTokenInput');
+    if (tokEl && document.activeElement !== tokEl) tokEl.value = store.waConfig.fonnteToken || '';
+    const bankEl = document.getElementById('waBankInfoInput');
+    if (bankEl && document.activeElement !== bankEl) bankEl.value = store.waConfig.bankInfo || '';
+    const autoEl = document.getElementById('waAutoRemindToggle');
+    if (autoEl) autoEl.checked = store.waConfig.autoRemindEnabled !== false;
+
+    const listEl = document.getElementById('waInboxList');
+    if (!listEl) return;
+    if (pending.length === 0) {
+      listEl.innerHTML = `<div class="rounded-xl bg-slate-50 border border-dashed border-slate-200 px-3 py-3 text-center text-[11px] text-slate-400">Belum ada nota menunggu persetujuan dari Bot CS WhatsApp.</div>`;
+      return;
+    }
+    listEl.innerHTML = pending.map(item => `
+      <div data-wa-row="${item.id}" class="rounded-2xl border border-amber-200 bg-amber-50/40 p-3 space-y-2 text-xs">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-extrabold">📲 ${item.sender || 'Bot WA'}</span>
+            <span class="font-mono text-[10px] text-slate-500">${item.date || ''}</span>
+          </div>
+          ${item.imageUrl ? `<a href="${item.imageUrl}" target="_blank" rel="noopener noreferrer" class="text-[11px] font-bold text-blue-600 hover:underline">🖼️ Lihat Foto Nota</a>` : ''}
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+          <select data-wf="type" class="rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs font-bold">
+            <option value="SALE_CASH" ${item.type === 'SALE_CASH' ? 'selected' : ''}>🟢 Penjualan Tunai</option>
+            <option value="SALE_CREDIT" ${item.type === 'SALE_CREDIT' ? 'selected' : ''}>🟡 Penjualan Piutang</option>
+            <option value="EXPENSE_CASH" ${item.type === 'EXPENSE_CASH' ? 'selected' : ''}>🔴 Pengeluaran Tunai</option>
+            <option value="EXPENSE_CREDIT" ${item.type === 'EXPENSE_CREDIT' ? 'selected' : ''}>🟠 Bon Hutang</option>
+          </select>
+          <input type="date" data-wf="date" value="${item.date || ''}" class="rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs font-mono" />
+          <input type="number" min="0" step="1000" data-wf="amount" value="${item.amount || 0}" class="rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs font-extrabold text-slate-900" placeholder="Nominal Rp" />
+          <input type="text" data-wf="party" value="${String(item.party || '').replace(/"/g, '&quot;')}" class="rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs font-semibold" placeholder="Mitra/Pelanggan" />
+          <input type="text" data-wf="note" value="${String(item.note || '').replace(/"/g, '&quot;')}" class="rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs" placeholder="Keterangan nota" />
+        </div>
+        <div class="flex flex-wrap items-center justify-end gap-2 pt-1">
+          <button type="button" data-wa-save="${item.id}" class="px-3 py-1.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold transition">✏️ Simpan Edit</button>
+          <button type="button" data-wa-delete="${item.id}" class="px-3 py-1.5 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-800 font-bold transition">🗑️ Hapus</button>
+          <button type="button" data-wa-approve="${item.id}" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold shadow-sm transition">✅ Setujui & Masuk Buku</button>
+        </div>
+      </div>
+    `).join('');
+
+    const readRowFields = (id) => {
+      const box = listEl.querySelector(`[data-wa-row="${id}"]`);
+      if (!box) return null;
+      return {
+        type: box.querySelector('[data-wf="type"]')?.value || 'EXPENSE_CASH',
+        date: box.querySelector('[data-wf="date"]')?.value || (typeof window.getLocalTodayStr === 'function' ? window.getLocalTodayStr() : new Date().toISOString().slice(0, 10)),
+        amount: Math.max(0, Math.round(parseFloat(box.querySelector('[data-wf="amount"]')?.value) || 0)),
+        party: (box.querySelector('[data-wf="party"]')?.value || 'Bot WA').trim(),
+        note: (box.querySelector('[data-wf="note"]')?.value || 'Nota Bot WA').trim()
+      };
+    };
+
+    listEl.querySelectorAll('[data-wa-save]').forEach(btn => {
+      btn.onclick = () => {
+        const item = store.waInboxQueue.find(x => x.id === btn.dataset.waSave);
+        const vals = readRowFields(btn.dataset.waSave);
+        if (item && vals) {
+          Object.assign(item, vals);
+          persistStoreAndSync(); renderWaInboxQueue();
+          if (typeof showToast === 'function') showToast('Perubahan draft nota WA disimpan.', '✏️');
+        }
+      };
+    });
+
+    listEl.querySelectorAll('[data-wa-delete]').forEach(btn => {
+      btn.onclick = () => {
+        store.waInboxQueue = store.waInboxQueue.filter(x => x.id !== btn.dataset.waDelete);
+        persistStoreAndSync(); renderWaInboxQueue();
+        if (typeof showToast === 'function') showToast('Draft nota WA dihapus.', '🗑️');
+      };
+    });
+
+    listEl.querySelectorAll('[data-wa-approve]').forEach(btn => {
+      btn.onclick = () => {
+        const item = store.waInboxQueue.find(x => x.id === btn.dataset.waApprove);
+        const vals = readRowFields(btn.dataset.waApprove);
+        if (!item || !vals) return;
+        if (vals.amount <= 0) { if (typeof showToast === 'function') showToast('Isi nominal nota lebih dari Rp 0 sebelum menyetujui.', '⚠️'); return; }
+        const appState = typeof getActivePeriod === 'function' ? getActivePeriod() : null;
+        if (!appState) return;
+        let linkedId = '';
+        if (vals.type === 'SALE_CREDIT') {
+          linkedId = 'rec-wa-' + Date.now();
+          appState.receivables.push({
+            id: linkedId, origin: 'MONTH_2', party: vals.party, description: vals.note,
+            totalInvoiceAmount: vals.amount, dpAmount: 0, initialAmount: vals.amount, paidInMonth2: 0, date: vals.date
+          });
+        } else if (vals.type === 'EXPENSE_CREDIT') {
+          linkedId = 'pay-wa-' + Date.now();
+          appState.payables.push({
+            id: linkedId, origin: 'MONTH_2', party: vals.party, description: vals.note,
+            totalInvoiceAmount: vals.amount, dpAmount: 0, initialAmount: vals.amount, paidInMonth2: 0, date: vals.date
+          });
+        }
+        const cat = (vals.type === 'SALE_CASH' || vals.type === 'SALE_CREDIT') ? 'Penjualan Bawang Goreng' : (item.category || 'Lainnya / Operasional');
+        appState.transactions.push({
+          id: 'tx-wa-' + Date.now(), date: vals.date, type: vals.type, party: vals.party,
+          category: cat, note: `[WA] ${vals.note}`, amount: vals.amount, dpAmount: 0, linkedId
+        });
+        item.status = 'approved';
+        if (typeof saveStore === 'function') saveStore();
+        else persistStoreAndSync();
+        if (typeof renderAll === 'function') renderAll();
+        renderWaInboxQueue();
+        if (typeof showToast === 'function') showToast(`Nota ${safeFmtRp(vals.amount)} disetujui & masuk ke Buku Keuangan!`, '✅');
+      };
+    });
+  }
+
+  document.getElementById('btnToggleWaSettings')?.addEventListener('click', () => {
+    document.getElementById('waSettingsPanel')?.classList.toggle('hidden');
+  });
+  document.getElementById('btnCopyWaWebhook')?.addEventListener('click', () => {
+    const v = document.getElementById('waWebhookUrlReadonly')?.value || '';
+    if (navigator.clipboard && v) navigator.clipboard.writeText(v).catch(() => {});
+    if (typeof showToast === 'function') showToast('URL Webhook Bot CS WA disalin!', '📋');
+  });
+  document.getElementById('btnSaveWaConfig')?.addEventListener('click', () => {
+    ensureWaState();
+    store.waConfig.fonnteToken = (document.getElementById('waFonnteTokenInput')?.value || '').trim();
+    store.waConfig.bankInfo = (document.getElementById('waBankInfoInput')?.value || '').trim();
+    store.waConfig.autoRemindEnabled = !!document.getElementById('waAutoRemindToggle')?.checked;
+    persistStoreAndSync();
+    if (typeof showToast === 'function') showToast('Pengaturan Bot CS WA & Auto-Tagih tersimpan!', '💾');
+  });
+  document.getElementById('btnSimWaReceipt')?.addEventListener('click', () => {
+    ensureWaState();
+    const raw = (document.getElementById('waSimInput')?.value || '').trim();
+    if (!raw) { if (typeof showToast === 'function') showToast('Ketik contoh teks nota WA dulu.', '📝'); return; }
+    const lower = raw.toLowerCase();
+    let amount = 0;
+    const mJt = lower.match(/(\d+(?:[.,]\d+)?)\s*(?:jt|juta)\b/);
+    const mRb = lower.match(/(\d+(?:[.,]\d+)?)\s*(?:rb|ribu|k)\b/);
+    const mNum = lower.match(/(?:rp\.?\s*)?(\d{1,3}(?:[.,]\d{3})+|\d{4,10})/);
+    if (mJt) amount = Math.round(parseFloat(mJt[1].replace(',', '.')) * 1000000);
+    else if (mRb) amount = Math.round(parseFloat(mRb[1].replace(',', '.')) * 1000);
+    else if (mNum) amount = parseInt(mNum[1].replace(/[.,]/g, ''), 10) || 0;
+    let type = 'EXPENSE_CASH';
+    if (/\b(piutang|tempo)\b/.test(lower) && /\b(jual|penjualan|order)\b/.test(lower)) type = 'SALE_CREDIT';
+    else if (/\b(masuk|jual|penjualan|omzet|terima|laku)\b/.test(lower)) type = 'SALE_CASH';
+    else if (/\b(hutang|bon supplier)\b/.test(lower)) type = 'EXPENSE_CREDIT';
+    const mParty = raw.match(/(?:dari|ke|toko|bu|pak|mbak|mas)\s+([A-Za-z0-9 .]{2,25})/i);
+    const party = mParty ? mParty[0].trim() : 'Simulasi WA';
+    const dStr = typeof window.getLocalTodayStr === 'function' ? window.getLocalTodayStr() : new Date().toISOString().slice(0, 10);
+    store.waInboxQueue.unshift({
+      id: 'wa_' + Date.now(), receivedAt: new Date().toISOString(), sender: 'Simulasi Bot WA',
+      rawMessage: raw, imageUrl: '', type, date: dStr, amount, party, category: 'Lainnya / Operasional', note: raw, status: 'pending'
+    });
+    document.getElementById('waSimInput').value = '';
+    persistStoreAndSync(); renderWaInboxQueue();
+    if (typeof showToast === 'function') showToast('Simulasi nota masuk ke antrean persetujuan!', '🤖');
+  });
+
+  // ===== TARGET KONTEN & KOMISI TIM TIKTOK SHOP =====
+  function renderTiktokCommissionBoard() {
+    if (typeof store === 'undefined' || !store) return;
+    ensureAttendanceState(store);
+    ensureWaState();
+    const cfg = store.tiktokCommissionCfg;
+    const setV = (id, v) => { const el = document.getElementById(id); if (el && document.activeElement !== el) el.value = v; };
+    setV('tkTargetVideosInput', cfg.targetVideos ?? 30);
+    setV('tkBonusPerVideoInput', cfg.bonusPerVideo ?? 5000);
+    setV('tkBonusHitTargetInput', cfg.bonusHitTarget ?? 100000);
+    setV('tkOmzetCommPctInput', cfg.omzetPct ?? 2);
+
+    const tbody = document.getElementById('tkCommissionTableBody');
+    if (!tbody) return;
+    const fromD = document.getElementById('tkAdminFromDate')?.value || '';
+    const toD = document.getElementById('tkAdminToDate')?.value || '';
+    const reps = Array.isArray(store.tiktokReports) ? store.tiktokReports : [];
+    const targetEmps = store.employees.filter(e => e.division === 'tiktok_shop');
+    const empsToShow = targetEmps.length > 0 ? targetEmps : store.employees;
+
+    const tVid = Math.max(1, Number(cfg.targetVideos || 30));
+    const bPerVid = Math.max(0, Number(cfg.bonusPerVideo || 0));
+    const bHit = Math.max(0, Number(cfg.bonusHitTarget || 0));
+    const pct = Math.max(0, Number(cfg.omzetPct || 0));
+
+    tbody.innerHTML = empsToShow.map(e => {
+      const vidCount = reps.filter(r => {
+        if (r.employeeId !== e.id && r.employeeName !== e.name) return false;
+        if (fromD && r.date && r.date < fromD) return false;
+        if (toD && r.date && r.date > toD) return false;
+        return true;
+      }).length;
+      const progPct = Math.min(100, Math.round((vidCount / tVid) * 100));
+      const bonusVid = (vidCount * bPerVid) + (vidCount >= tVid ? bHit : 0);
+      const omzet = Number(cfg.omzetByEmp?.[e.id] || 0);
+      const commOmzet = Math.round(omzet * (pct / 100));
+      const totComm = bonusVid + commOmzet;
+      return `<tr>
+        <td class="py-2 px-3 font-bold text-slate-900">${e.name}${e.division === 'tiktok_shop' ? ' <span class="px-1.5 py-0.5 rounded bg-fuchsia-100 text-fuchsia-800 text-[9px]">TikTok</span>' : ''}</td>
+        <td class="py-2 px-2">
+          <div class="flex items-center gap-2">
+            <div class="w-20 h-2 rounded-full bg-fuchsia-100 overflow-hidden"><div class="h-full bg-fuchsia-600" style="width:${progPct}%"></div></div>
+            <span class="font-mono text-[11px] font-bold ${vidCount >= tVid ? 'text-emerald-700' : 'text-slate-600'}">${vidCount}/${tVid}</span>
+          </div>
+        </td>
+        <td class="py-2 px-2 text-right"><input type="number" min="0" step="100000" data-tk-omzet="${e.id}" value="${omzet}" class="w-28 text-right rounded-lg border border-fuchsia-200 bg-fuchsia-50/40 px-2 py-1 text-xs font-bold" /></td>
+        <td class="py-2 px-2 text-right font-semibold text-fuchsia-800">${safeFmtRp(bonusVid)}</td>
+        <td class="py-2 px-2 text-right font-semibold text-amber-800">${safeFmtRp(commOmzet)}</td>
+        <td class="py-2 px-3 text-right font-extrabold text-emerald-700">${safeFmtRp(totComm)}</td>
+      </tr>`;
+    }).join('');
+
+    tbody.querySelectorAll('[data-tk-omzet]').forEach(inp => {
+      inp.addEventListener('change', () => {
+        ensureWaState();
+        if (!store.tiktokCommissionCfg.omzetByEmp) store.tiktokCommissionCfg.omzetByEmp = {};
+        store.tiktokCommissionCfg.omzetByEmp[inp.dataset.tkOmzet] = Math.max(0, Math.round(parseFloat(inp.value) || 0));
+        persistStoreAndSync();
+        renderTiktokCommissionBoard();
+      });
+    });
+  }
+
+  ['tkTargetVideosInput', 'tkBonusPerVideoInput', 'tkBonusHitTargetInput', 'tkOmzetCommPctInput'].forEach(id => {
+    document.getElementById(id)?.addEventListener('change', () => {
+      ensureWaState();
+      store.tiktokCommissionCfg.targetVideos = Math.max(1, parseInt(document.getElementById('tkTargetVideosInput')?.value, 10) || 30);
+      store.tiktokCommissionCfg.bonusPerVideo = Math.max(0, parseInt(document.getElementById('tkBonusPerVideoInput')?.value, 10) || 0);
+      store.tiktokCommissionCfg.bonusHitTarget = Math.max(0, parseInt(document.getElementById('tkBonusHitTargetInput')?.value, 10) || 0);
+      store.tiktokCommissionCfg.omzetPct = Math.max(0, parseFloat(document.getElementById('tkOmzetCommPctInput')?.value) || 0);
+      persistStoreAndSync();
+      renderTiktokCommissionBoard();
+    });
+  });
+
+  document.getElementById('btnSyncCommissionToBonus')?.addEventListener('click', () => {
+    ensureAttendanceState(store);
+    ensureWaState();
+    const cfg = store.tiktokCommissionCfg;
+    const fromD = document.getElementById('tkAdminFromDate')?.value || '';
+    const toD = document.getElementById('tkAdminToDate')?.value || '';
+    const reps = Array.isArray(store.tiktokReports) ? store.tiktokReports : [];
+    const targetEmps = store.employees.filter(e => e.division === 'tiktok_shop');
+    const empsToShow = targetEmps.length > 0 ? targetEmps : store.employees;
+    const tVid = Math.max(1, Number(cfg.targetVideos || 30));
+    const bPerVid = Math.max(0, Number(cfg.bonusPerVideo || 0));
+    const bHit = Math.max(0, Number(cfg.bonusHitTarget || 0));
+    const pct = Math.max(0, Number(cfg.omzetPct || 0));
+    let updated = 0;
+    empsToShow.forEach(e => {
+      const vidCount = reps.filter(r => {
+        if (r.employeeId !== e.id && r.employeeName !== e.name) return false;
+        if (fromD && r.date && r.date < fromD) return false;
+        if (toD && r.date && r.date > toD) return false;
+        return true;
+      }).length;
+      const bonusVid = (vidCount * bPerVid) + (vidCount >= tVid ? bHit : 0);
+      const omzet = Number(cfg.omzetByEmp?.[e.id] || 0);
+      const totComm = bonusVid + Math.round(omzet * (pct / 100));
+      if (totComm > 0) {
+        store.payrollBonuses[getPayrollBonusKey(e.id)] = totComm;
+        updated += 1;
+      }
+    });
+    persistStoreAndSync();
+    renderPayrollSummary();
+    if (typeof showToast === 'function') showToast(`Komisi ${updated} karyawan berhasil ditarik ke kolom Bonus Manual di Rekap Gaji!`, '💸');
+  });
+
+  window.renderWaInboxQueue = renderWaInboxQueue;
+  window.renderTiktokCommissionBoard = renderTiktokCommissionBoard;
+  setInterval(() => {
+    try {
+      const ae = document.activeElement;
+      if (!ae || !ae.closest('#waInboxList')) renderWaInboxQueue();
+      if (!ae || !ae.closest('#tkCommissionTableBody')) renderTiktokCommissionBoard();
+    } catch (_) {}
+  }, 4000);
+  setTimeout(() => { try { renderWaInboxQueue(); renderTiktokCommissionBoard(); } catch (_) {} }, 500);
 
   function tickAttClock() { const el = document.getElementById('attLiveClock'); if (el) el.textContent = new Date().toTimeString().slice(0, 8); }
   tickAttClock(); clearInterval(window._attClockInt); window._attClockInt = setInterval(tickAttClock, 1000);
