@@ -8,10 +8,10 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="RENG TANIH 99" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <link rel="manifest" href="/manifest.json?v=22" />
-  <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png?v=22" />
-  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=22" />
-  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=22" />
+  <link rel="manifest" href="/manifest.json?v=23" />
+  <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png?v=23" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=23" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=23" />
   <title>RENG TANIH 99 — Executive ERP</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
@@ -776,14 +776,14 @@
               </div>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div id="txCreditExtraWrap" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-2.5 rounded-xl bg-teal-50/60 border border-teal-200 p-2.5">
               <div>
-                <label for="txPhone" class="block text-xs font-bold text-slate-700 mb-1">No. WA Mitra (Opsional / Auto-Tagih)</label>
-                <input id="txPhone" type="tel" placeholder="0812xxxxxxxx" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs sm:text-sm" />
+                <label for="txPhone" class="block text-xs font-bold text-teal-900 mb-1">No. WA Pelanggan (Opsional)</label>
+                <input id="txPhone" type="tel" placeholder="0812xxxxxxxx (tidak wajib)" class="w-full rounded-lg border border-teal-300 bg-white px-3 py-2 text-xs sm:text-sm" />
               </div>
               <div>
-                <label for="txDueDate" class="block text-xs font-bold text-slate-700 mb-1">Jatuh Tempo (Opsional / Piutang)</label>
-                <input id="txDueDate" type="date" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs sm:text-sm" />
+                <label for="txDueDate" class="block text-xs font-bold text-teal-900 mb-1">Jatuh Tempo (Opsional)</label>
+                <input id="txDueDate" type="date" class="w-full rounded-lg border border-teal-300 bg-white px-3 py-2 text-xs sm:text-sm" />
               </div>
             </div>
 
@@ -3496,6 +3496,7 @@
       }
 
       const dpBox = document.getElementById('dpInputContainer');
+      document.getElementById('txCreditExtraWrap')?.classList.toggle('hidden', txType !== 'SALE_CREDIT');
       if (txType === 'SALE_CREDIT' || txType === 'EXPENSE_CREDIT') {
         dpBox.classList.remove('hidden');
         updateDpPreview();
@@ -6404,16 +6405,14 @@
       return;
     }
     w.document.write(`<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>Slip Gaji A6 - ${activeSlipRowData.name}</title>
-      <style>
+      ${'<'}style>
         @page { size: 105mm 148mm; margin: 4mm; }
         body { font-family: 'Courier New', Courier, monospace; color: #000; background: #fff; margin: 0; padding: 4mm; width: 97mm; box-sizing: border-box; }
         @media print { body { width: 100%; padding: 0; } }
-      </style>
-    </head><body>${buildSlipA6Html(activeSlipRowData)}
-    <script>window.onload = function(){ setTimeout(function(){ window.print(); }, 250); };<\/script>
-    <script>if ('serviceWorker' in navigator && location.protocol.startsWith('http')) { window.addEventListener('load', () => { navigator.serviceWorker.register('/sw.js').catch(() => {}); }); }</script>
-</body></html>`);
+      ${'<'}/style>
+    </head><body>${buildSlipA6Html(activeSlipRowData)}</body></html>`);
     w.document.close();
+    setTimeout(() => { try { w.focus(); w.print(); } catch (_) {} }, 300);
   });
 
   document.getElementById('btnBtDirectSlipA6')?.addEventListener('click', async () => {
@@ -6560,15 +6559,14 @@
     const w = window.open('', '_blank', is80 ? 'width=340,height=600' : 'width=440,height=640');
     if (!w) { if (typeof showToast === 'function') showToast('Izinkan popup browser untuk mencetak.', '🖨️'); return; }
     w.document.write(`<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>Slip Gaji ${slipPaperMode} - ${activeSlipRowData.name}</title>
-      <style>
+      ${'<'}style>
         @page { size: ${is80 ? '80mm auto' : '105mm 148mm'}; margin: ${is80 ? '2mm' : '4mm'}; }
         body { font-family: 'Courier New', Courier, monospace; color: #000; background: #fff; margin: 0; padding: ${is80 ? '2mm' : '4mm'}; width: ${is80 ? '72mm' : '97mm'}; font-size: ${is80 ? '10px' : '11px'}; box-sizing: border-box; }
         @media print { body { width: 100%; padding: 0; } }
-      </style>
-    </head><body>${buildSlipA6Html(activeSlipRowData)}
-    <script>window.onload = function(){ setTimeout(function(){ window.print(); }, 250); };<\/script>
-    </body></html>`);
+      ${'<'}/style>
+    </head><body>${buildSlipA6Html(activeSlipRowData)}</body></html>`);
     w.document.close();
+    setTimeout(() => { try { w.focus(); w.print(); } catch (_) {} }, 300);
   });
 
   // ===== ENGINE CETAK NOTA PENJUALAN & TAGIHAN PIUTANG THERMAL (A6 & 80MM) =====
@@ -6639,15 +6637,14 @@
     const w = window.open('', '_blank', is80 ? 'width=340,height=580' : 'width=440,height=640');
     if (!w) { if (typeof showToast === 'function') showToast('Izinkan popup browser untuk mencetak nota.', '🖨️'); return; }
     w.document.write(`<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>${activeNotaData.title} - ${activeNotaData.party}</title>
-      <style>
+      ${'<'}style>
         @page { size: ${is80 ? '80mm auto' : '105mm 148mm'}; margin: ${is80 ? '2mm' : '4mm'}; }
         body { font-family: 'Courier New', Courier, monospace; color: #000; background: #fff; margin: 0; padding: ${is80 ? '2mm' : '4mm'}; width: ${is80 ? '72mm' : '97mm'}; font-size: ${is80 ? '10px' : '11px'}; box-sizing: border-box; }
         @media print { body { width: 100%; padding: 0; } }
-      </style>
-    </head><body>${buildNotaThermalHtml(activeNotaData)}
-    <script>window.onload = function(){ setTimeout(function(){ window.print(); }, 250); };<\/script>
-    </body></html>`);
+      ${'<'}/style>
+    </head><body>${buildNotaThermalHtml(activeNotaData)}</body></html>`);
     w.document.close();
+    setTimeout(() => { try { w.focus(); w.print(); } catch (_) {} }, 300);
   });
 
   document.getElementById('btnBtDirectNota')?.addEventListener('click', async () => {
@@ -8342,5 +8339,6 @@
   setTimeout(initStandaloneVideoFormMode, 650);
 })();
 </script>
+<script>if ('serviceWorker' in navigator && location.protocol.startsWith('http')) { window.addEventListener('load', () => { navigator.serviceWorker.register('/sw.js').catch(() => {}); }); }</script>
 </body>
 </html>
