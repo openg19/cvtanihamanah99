@@ -1,28 +1,28 @@
 {
-  "name": "RENG TANIH 99 — Executive ERP",
+  "name": "RENG TANIH 99 \u2014 Executive ERP",
   "short_name": "RENG TANIH 99",
   "description": "Sistem Manajemen Keuangan, Absensi, Gaji, Piutang & TikTok Shop CV TANIH AMANAH99",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait-primary",
-  "background_color": "#111318",
-  "theme_color": "#111318",
+  "background_color": "#000000",
+  "theme_color": "#000000",
   "icons": [
     {
-      "src": "/icon-192.png?v=22",
+      "src": "/icon-192.png?v=28",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/icon-512.png?v=22",
+      "src": "/icon-512.png?v=28",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/icon-maskable-512.png?v=22",
+      "src": "/icon-maskable-512.png?v=28",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
