@@ -2991,11 +2991,30 @@
 
     let _isPushingCloud = false;
     let _isPullingCloud = false;
+    let _pushQueued = false;
+    let _forceReplaceNextPush = false;
+    let _retryPushTimer = null;
     let _lastSyncedTs = 0;
     let _lastSyncedRev = 0;
     let _hasUnsyncedLocalChanges = false;
     let _autoPushTimer = null;
     let _autoSyncIntervalId = null;
+
+    function markDeletedId(bucket, id) {
+      if (!id) return;
+      if (!store._deletedIds || typeof store._deletedIds !== 'object') {
+        store._deletedIds = { tx: [], rec: [], pay: [], att: [], emp: [], wa: [] };
+      }
+      if (!Array.isArray(store._deletedIds[bucket])) store._deletedIds[bucket] = [];
+      const sid = String(id);
+      if (!store._deletedIds[bucket].includes(sid)) {
+        store._deletedIds[bucket].push(sid);
+        if (store._deletedIds[bucket].length > 300) {
+          store._deletedIds[bucket] = store._deletedIds[bucket].slice(-300);
+        }
+      }
+    }
+    window.markDeletedId = markDeletedId;
 
     function fmtSyncClock() {
       const d = new Date();
@@ -3009,13 +3028,29 @@
       return (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') && !el.disabled && !el.readOnly;
     }
 
+    function scheduleRetryPush(session) {
+      if (!session) return;
+      clearTimeout(_retryPushTimer);
+      _retryPushTimer = setTimeout(() => {
+        if (_hasUnsyncedLocalChanges && currentSession) {
+          pushToCloud(currentSession).catch(() => {});
+        }
+      }, 3000);
+    }
+
     function scheduleAutoPush(session) {
       if (!session) return;
       clearTimeout(_autoPushTimer);
       _autoPushTimer = setTimeout(() => {
         pushToCloud(session).catch(() => {});
-      }, 300);
+      }, 80);
     }
+
+    window.addEventListener('online', () => {
+      if (_hasUnsyncedLocalChanges && currentSession) {
+        pushToCloud(currentSession).catch(() => {});
+      }
+    });
 
     async function syncFromCloud(session, forcePull = false, silent = false) {
       if (!session) return { ok: false, message: 'Belum login.' };
@@ -3090,9 +3125,20 @@
       if (!session) return { ok: false, message: 'Belum login.' };
       const target = getSyncTargetUrl(session);
       if (!target) return { ok: false, message: 'Mode Lokal.' };
+      if (_isPushingCloud) {
+        _pushQueued = true;
+        return { ok: true, queued: true };
+      }
       _isPushingCloud = true;
+      const roleParam = (session.role === 'employee') ? 'employee' : 'admin';
+      const useForceReplace = _forceReplaceNextPush && roleParam === 'admin';
+      _forceReplaceNextPush = false;
+      const sep = target.url.includes('?') ? '&' : '?';
+      const pushUrl = target.mode === 'vercel'
+        ? `${target.url}${sep}role=${encodeURIComponent(roleParam)}&forceReplace=${useForceReplace ? '1' : '0'}`
+        : target.url;
       try {
-        const res = await fetch(target.url, {
+        const res = await fetch(pushUrl, {
           method: target.mode === 'firebase' ? 'PUT' : 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(store),
@@ -3113,30 +3159,45 @@
             setSyncBadge('⚠️ Hubungkan Redis', 'err');
             return { ok: false, message: errMsg };
           }
-          setSyncBadge(`⚠️ Error ${res.status}`, 'err');
+          setSyncBadge(`⚠️ Ulangi (${res.status})`, 'warn');
+          scheduleRetryPush(session);
           return { ok: false, message: `Gagal kirim data (${res.status}): ${errMsg}` };
         }
         try {
           const resJson = await res.json();
+          if (resJson && resJson.data && Array.isArray(resJson.data.periods) && resJson.data.periods.length > 0 && !_pushQueued) {
+            store = resJson.data;
+            if (!isUserActivelyEditingForm()) {
+              renderAll();
+            }
+          }
           if (resJson && resJson.updatedAt) store.updatedAt = Number(resJson.updatedAt);
           if (resJson && resJson.serverRev) store.serverRev = Number(resJson.serverRev);
           localStorage.setItem(getAccountStorageKey(session.vaultKey), JSON.stringify(store));
         } catch (_) {}
         _lastSyncedTs = Number(store.updatedAt) || Date.now();
         _lastSyncedRev = Number(store.serverRev) || 0;
-        _hasUnsyncedLocalChanges = false;
+        if (!_pushQueued) {
+          _hasUnsyncedLocalChanges = false;
+        }
         setSyncBadge(`☁️ Auto-Sync ${fmtSyncClock()}`, 'ok');
         return { ok: true, message: 'Data perangkat ini otomatis tersimpan ke server!' };
       } catch (e) {
-        setSyncBadge('Offline', 'warn');
-        return { ok: false, message: 'Gagal mengirim data ke server (offline).' };
+        setSyncBadge('⏳ Tunggu Sinyal', 'warn');
+        scheduleRetryPush(session);
+        return { ok: false, message: 'Gagal mengirim data ke server (akan dicoba otomatis saat sinyal stabil).' };
       } finally {
         _isPushingCloud = false;
+        if (_pushQueued && currentSession) {
+          _pushQueued = false;
+          setTimeout(() => pushToCloud(currentSession).catch(() => {}), 60);
+        }
       }
     }
 
-    function saveStore() {
+    function saveStore(opts) {
       try {
+        if (opts && opts.forceReplace) _forceReplaceNextPush = true;
         store.updatedAt = Date.now();
         _hasUnsyncedLocalChanges = true;
         if (currentSession) {
@@ -4421,6 +4482,9 @@
           appState.payables = appState.payables.filter(p => p.id !== tx.linkedId);
         }
 
+        if (tx && tx.id) markDeletedId('tx', tx.id);
+        if ((tx.type === 'SALE_CREDIT' || tx.type === 'CASH_LOAN_OUT') && tx.linkedId) markDeletedId('rec', tx.linkedId);
+        if (tx.type === 'EXPENSE_CREDIT' && tx.linkedId) markDeletedId('pay', tx.linkedId);
         appState.transactions.splice(idx, 1);
         saveStore();
         renderAll();
@@ -5068,7 +5132,7 @@
           store.periods = cloned.periods;
           if (cloned.activePeriodId) store.activePeriodId = cloned.activePeriodId;
           store.updatedAt = Date.now();
-          saveStore();
+          saveStore({ forceReplace: true });
           renderAll();
           showToast(`Keuangan & Hutang/Piutang dipulihkan (${sourceLabel || 'Backup'}). Absensi & Gaji tetap aman!`, '💰');
           return true;
@@ -5085,7 +5149,7 @@
           if (cloned.attendanceConfig && typeof cloned.attendanceConfig === 'object') store.attendanceConfig = cloned.attendanceConfig;
           if (cloned.payrollBonuses && typeof cloned.payrollBonuses === 'object') store.payrollBonuses = cloned.payrollBonuses;
           store.updatedAt = Date.now();
-          saveStore();
+          saveStore({ forceReplace: true });
           renderAll();
           showToast(`Absensi, Karyawan & Gaji dipulihkan (${sourceLabel || 'Backup'}). Keuangan tetap aman!`, '👥');
           return true;
@@ -5098,7 +5162,7 @@
         }
         cloned.updatedAt = Date.now();
         store = cloned;
-        saveStore();
+        saveStore({ forceReplace: true });
         renderAll();
         showToast(`Seluruh data berhasil dipulihkan (${sourceLabel || 'Backup'})!`, '✅');
         return true;
