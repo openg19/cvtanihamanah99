@@ -1496,7 +1496,6 @@
             <span id="payrollAllTotalBanner" class="text-[11px] font-bold bg-[#0B2E25] text-amber-200 px-3 py-1 rounded-full">Total Semua: Rp 0</span>
           </div>
           <div class="flex flex-wrap items-center gap-2">
-            <button type="button" id="btnApplyBatchAttCorrection" class="px-3.5 py-1.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shrink-0 shadow-sm transition">📥 Terapkan Susulan & Koreksi Absen (10 Des–2 Jan)</button>
             <button type="button" id="btnPayrollShowAll" class="hidden px-3 py-1.5 rounded-full bg-stone-100 hover:bg-stone-200 text-[#0C1F1A] text-xs font-bold transition">← Semua Karyawan</button>
             <button type="button" id="btnExportPayrollCsv" class="px-3.5 py-1.5 rounded-full bg-amber-400 hover:bg-amber-500 text-[#0B2E25] text-xs font-extrabold shrink-0 transition">⬇️ Export CSV Laporan</button>
           </div>
@@ -2460,6 +2459,76 @@
           </div>
         </div>
       </div>
+    </div>
+  </div>
+
+  <!-- MODAL EDIT REKAP GAJI (NOMINAL & JAM) -->
+  <div id="modalEditPayrollRow" class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-lg max-h-[92vh] overflow-y-auto">
+      <div class="sticky top-0 z-10 bg-slate-900 text-white px-4 py-3 flex items-center justify-between">
+        <div>
+          <h3 class="text-sm font-extrabold">✏️ Edit Rekap Gaji & Jam Kerja</h3>
+          <p id="editPayrollEmpSub" class="text-[11px] text-amber-300 font-semibold">Nama Karyawan</p>
+        </div>
+        <button id="btnCloseEditPayrollModal" type="button" class="text-slate-300 hover:text-white text-lg font-bold px-2">✕</button>
+      </div>
+      <form id="formEditPayrollRow" class="p-4 space-y-3.5 text-xs">
+        <input type="hidden" id="editPayrollEmpId" />
+        <div class="bg-amber-50 border border-amber-200 rounded-xl p-2.5 text-[11px] text-amber-900">
+          Ubah langsung <b>Jam Kerja</b> maupun <b>Nominal Rupiah</b> di bawah jika ada kekeliruan rekap. Perubahan otomatis masuk ke tabel gaji, Slip A6/80mm, dan CSV.
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <div>
+            <label for="epDays" class="block font-bold text-slate-700 mb-1">Hari Hadir</label>
+            <input id="epDays" type="number" min="0" step="1" class="w-full rounded-lg border border-slate-300 px-2.5 py-2 font-bold text-right" />
+          </div>
+          <div>
+            <label for="epLateMins" class="block font-bold text-slate-700 mb-1">Telat (mnt)</label>
+            <input id="epLateMins" type="number" min="0" step="1" class="w-full rounded-lg border border-slate-300 px-2.5 py-2 font-bold text-right" />
+          </div>
+          <div>
+            <label for="epRegHours" class="block font-bold text-slate-700 mb-1">Jam Reguler</label>
+            <input id="epRegHours" type="number" min="0" step="0.1" class="w-full rounded-lg border border-slate-300 px-2.5 py-2 font-bold text-right font-mono" />
+          </div>
+          <div>
+            <label for="epOtHours" class="block font-bold text-slate-700 mb-1">Jam Lembur</label>
+            <input id="epOtHours" type="number" min="0" step="0.1" class="w-full rounded-lg border border-slate-300 px-2.5 py-2 font-bold text-right font-mono" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+          <div>
+            <label for="epRegPay" class="block font-bold text-slate-700 mb-1">Gaji Reguler / Pokok (Rp)</label>
+            <input id="epRegPay" type="number" min="0" step="500" class="w-full rounded-lg border border-slate-300 px-3 py-2 font-extrabold text-right text-slate-900" />
+          </div>
+          <div>
+            <label for="epLateDed" class="block font-bold text-rose-700 mb-1">Potongan Telat (Rp)</label>
+            <input id="epLateDed" type="number" min="0" step="100" class="w-full rounded-lg border border-rose-300 bg-rose-50/40 px-3 py-2 font-extrabold text-right text-rose-700" />
+          </div>
+          <div>
+            <label for="epOtPay" class="block font-bold text-amber-800 mb-1">Nominal Lembur (Rp)</label>
+            <input id="epOtPay" type="number" min="0" step="500" class="w-full rounded-lg border border-amber-300 bg-amber-50/40 px-3 py-2 font-extrabold text-right text-amber-900" />
+          </div>
+          <div>
+            <label for="epBonus" class="block font-bold text-emerald-800 mb-1">Bonus Manual (Rp)</label>
+            <input id="epBonus" type="number" min="0" step="500" class="w-full rounded-lg border border-emerald-300 bg-emerald-50/40 px-3 py-2 font-extrabold text-right text-emerald-900" />
+          </div>
+        </div>
+
+        <div class="rounded-xl bg-emerald-50 border border-emerald-200 px-3.5 py-2.5 flex items-center justify-between">
+          <span class="text-xs font-bold text-emerald-900">Gaji Bersih Akhir:</span>
+          <span id="epNetTotalPreview" class="text-base font-extrabold text-emerald-800">Rp 0</span>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
+          <button id="btnResetPayrollOverride" type="button" class="px-3 py-2 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-[11px] transition">🔄 Reset ke Hitungan Otomatis</button>
+          <div class="flex items-center gap-2">
+            <button id="btnCancelEditPayroll" type="button" class="px-3.5 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold">Batal</button>
+            <button type="submit" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold shadow-sm">💾 Simpan Perubahan</button>
+          </div>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -5189,6 +5258,7 @@
           if (Array.isArray(cloned.attendanceLogs)) store.attendanceLogs = cloned.attendanceLogs;
           if (cloned.attendanceConfig && typeof cloned.attendanceConfig === 'object') store.attendanceConfig = cloned.attendanceConfig;
           if (cloned.payrollBonuses && typeof cloned.payrollBonuses === 'object') store.payrollBonuses = cloned.payrollBonuses;
+          if (cloned.payrollOverrides && typeof cloned.payrollOverrides === 'object') store.payrollOverrides = cloned.payrollOverrides;
           store.updatedAt = Date.now();
           saveStore({ forceReplace: true });
           renderAll();
@@ -5227,7 +5297,8 @@
             employees: store.employees || [],
             attendanceLogs: store.attendanceLogs || [],
             attendanceConfig: store.attendanceConfig || {},
-            payrollBonuses: store.payrollBonuses || {}
+            payrollBonuses: store.payrollBonuses || {},
+            payrollOverrides: store.payrollOverrides || {}
           };
           filePrefix = 'Backup_ABSENSI_GAJI_CV_TANIH_AMANAH99';
           toastMsg = 'Backup Absensi, Karyawan & Gaji (.json) berhasil diunduh!';
@@ -5762,6 +5833,7 @@
     if (!Number.isFinite(Number(c.overtimeRate)) || Number(c.overtimeRate) <= 0) c.overtimeRate = 15000;
     if (!Number.isFinite(Number(c.latePenaltyPerMin)) || Number(c.latePenaltyPerMin) < 0) c.latePenaltyPerMin = Math.round(Number(c.hourlyRate || 9000) / 60);
     if (!st.payrollBonuses || typeof st.payrollBonuses !== 'object') st.payrollBonuses = {};
+    if (!st.payrollOverrides || typeof st.payrollOverrides !== 'object') st.payrollOverrides = {};
     if (!Array.isArray(st.employees) || st.employees.length === 0) {
       st.employees = DEFAULT_EMPLOYEES.map(e => ({ ...e, division: e.division || 'produksi', monthlyBaseSalary: Number(e.monthlyBaseSalary || 0) }));
     } else {
@@ -6140,8 +6212,21 @@
       map.set(l.employeeId, entry);
     });
 
-    // Hitung total akhir per karyawan: (Gaji Pokok/Reguler - Potongan Telat) + Lembur + Bonus Manual
+    // Hitung total akhir per karyawan + terapkan koreksi manual (Nominal & Jam) jika ada
     const allRows = [...map.values()].map(r => {
+      const ovKey = getPayrollBonusKey(r.id);
+      const ov = store.payrollOverrides?.[ovKey];
+      r.isEdited = false;
+      if (ov && typeof ov === 'object') {
+        if (Number.isFinite(Number(ov.days))) r.days = Number(ov.days);
+        if (Number.isFinite(Number(ov.lateMins))) r.lateMins = Number(ov.lateMins);
+        if (Number.isFinite(Number(ov.regHours))) r.regHours = Number(ov.regHours);
+        if (Number.isFinite(Number(ov.otHours))) r.otHours = Number(ov.otHours);
+        if (Number.isFinite(Number(ov.regPay))) r.regPay = Number(ov.regPay);
+        if (Number.isFinite(Number(ov.lateDed))) r.lateDed = Number(ov.lateDed);
+        if (Number.isFinite(Number(ov.otPay))) r.otPay = Number(ov.otPay);
+        r.isEdited = true;
+      }
       r.total = Math.max(0, r.regPay - r.lateDed) + r.otPay + (Number(r.bonus) || 0);
       r.fromDate = fromDate;
       r.toDate = toDate;
@@ -6183,8 +6268,11 @@
             <input type="number" min="0" step="5000" data-emp-bonus="${r.id}" value="${r.bonus || 0}" class="w-24 text-right rounded-lg border border-emerald-300 bg-emerald-50/60 px-2 py-1 text-xs font-bold text-emerald-900 focus:outline-none focus:ring-2 focus:ring-emerald-400" />
           </td>
           <td class="py-2.5 px-3 text-right font-extrabold text-emerald-800">${safeFmtRp(r.total)}</td>
-          <td class="py-2.5 px-2.5 text-center" data-stop-row-click="1">
-            <button type="button" data-print-slip="${r.id}" class="px-2.5 py-1 rounded-lg bg-[#111318] hover:bg-slate-800 text-[#F5B942] text-[11px] font-extrabold whitespace-nowrap shadow-sm transition">🖨️ A6</button>
+          <td class="py-2.5 px-2.5 text-center whitespace-nowrap" data-stop-row-click="1">
+            <div class="inline-flex items-center gap-1">
+              <button type="button" data-edit-payroll-row="${r.id}" class="px-2 py-1 rounded-lg ${r.isEdited ? 'bg-amber-500 text-slate-950' : 'bg-amber-100 hover:bg-amber-200 text-amber-900'} text-[11px] font-extrabold transition" title="Edit Jam & Nominal Gaji">✏️ Edit</button>
+              <button type="button" data-print-slip="${r.id}" class="px-2.5 py-1 rounded-lg bg-[#111318] hover:bg-slate-800 text-[#F5B942] text-[11px] font-extrabold shadow-sm transition">🖨️ A6</button>
+            </div>
           </td>
         </tr>`;
       }).join('');
@@ -6201,6 +6289,13 @@
           persistStoreAndSync();
           renderPayrollSummary();
           if (typeof showToast === 'function') showToast(`Bonus manual diperbarui: ${safeFmtRp(v)}`, '🎁');
+        });
+      });
+      tbody.querySelectorAll('[data-edit-payroll-row]').forEach(btn => {
+        btn.addEventListener('click', ev => {
+          ev.stopPropagation();
+          const row = allRows.find(x => x.id === btn.dataset.editPayrollRow);
+          if (row && typeof openEditPayrollRowModal === 'function') openEditPayrollRowModal(row);
         });
       });
       tbody.querySelectorAll('[data-print-slip]').forEach(btn => {
@@ -6271,182 +6366,84 @@
     }
   }
 
-  // === KOREKSI & SUSULAN ABSENSI (DES 2026 - JAN 2027) + EDIT HARIAN ADMIN ===
-  const BATCH_ATT_CORRECTIONS_DEC2026 = [
-    // ROSI
-    { name: 'Rosi', date: '2026-12-10', checkIn: '07:49:00', checkOut: '12:11:00' },
-    { name: 'Rosi', date: '2026-12-11', checkIn: '07:40:00', checkOut: '17:00:00' },
-    { name: 'Rosi', date: '2026-12-12', checkIn: '07:18:00', checkOut: '12:19:00' },
-    { name: 'Rosi', date: '2026-12-14', checkIn: '07:19:00', checkOut: '17:21:00' },
-    { name: 'Rosi', date: '2026-12-15', checkIn: '07:15:00', checkOut: '12:11:00' },
-    { name: 'Rosi', date: '2026-12-21', checkOut: '14:22:00', patchOnly: true, note: 'Koreksi jam pulang 14:22' },
-    { name: 'Rosi', date: '2026-12-18', lateRateDiscount: 150, patchOnly: true, note: 'Telat izin (potongan telat dikurangi Rp 150/mnt)' },
-    // FATHUL
-    { name: 'Fathul', date: '2026-12-10', checkIn: '07:20:00', checkOut: '16:03:00' },
-    { name: 'Fathul', date: '2026-12-11', checkIn: '08:10:00', checkOut: '17:00:00' },
-    { name: 'Fathul', date: '2026-12-12', checkIn: '07:10:00', checkOut: '17:00:00' },
-    { name: 'Fathul', date: '2026-12-14', checkIn: '07:36:00', checkOut: '17:13:00' },
-    { name: 'Fathul', date: '2026-12-15', checkIn: '07:36:00', checkOut: '14:07:00' },
-    { name: 'Fathul', date: '2026-12-17', lateRateDiscount: 150, patchOnly: true, note: 'Telat izin (potongan telat dikurangi Rp 150/mnt)' },
-    { name: 'Fathul', date: '2027-01-02', lateRateDiscount: 150, patchOnly: true, note: 'Telat izin (potongan telat dikurangi Rp 150/mnt)' },
-    // MARZUKI
-    { name: 'Marzuki', date: '2026-12-10', checkIn: '07:15:00', checkOut: '16:00:00' },
-    { name: 'Marzuki', date: '2026-12-11', checkIn: '07:20:00', checkOut: '17:00:00' },
-    { name: 'Marzuki', date: '2026-12-12', checkIn: '07:04:00', checkOut: '16:59:00' },
-    { name: 'Marzuki', date: '2026-12-14', checkIn: '07:10:00', checkOut: '17:14:00' },
-    { name: 'Marzuki', date: '2026-12-15', checkIn: '06:59:00', checkOut: '14:08:00' },
-    { name: 'Marzuki', date: '2026-12-30', checkOut: '16:47:00', patchOnly: true, note: 'Koreksi jam pulang 16:47' },
-    { name: 'Marzuki', date: '2027-01-02', lateRateDiscount: 150, patchOnly: true, note: 'Telat izin (potongan telat dikurangi Rp 150/mnt)' },
-    { name: 'Marzuki', date: '2026-12-17', lateRateDiscount: 150, patchOnly: true, note: 'Telat izin (potongan telat dikurangi Rp 150/mnt)' },
-    // DONI
-    { name: 'Doni', date: '2026-12-10', checkIn: '07:18:00', checkOut: '16:10:00' },
-    { name: 'Doni', date: '2026-12-11', checkIn: '07:50:00', checkOut: '17:00:00' },
-    { name: 'Doni', date: '2026-12-12', checkIn: '07:38:00', checkOut: '17:37:00' },
-    { name: 'Doni', date: '2026-12-14', checkIn: '07:54:00', checkOut: '17:13:00' },
-    { name: 'Doni', date: '2026-12-15', checkIn: '07:18:00', checkOut: '14:07:00' },
-    // NOVAL
-    { name: 'Noval', date: '2026-12-10', checkIn: '06:19:00', checkOut: '16:10:00' },
-    { name: 'Noval', date: '2026-12-11', checkIn: '07:36:00', checkOut: '17:00:00' },
-    { name: 'Noval', date: '2026-12-12', checkIn: '06:40:00', checkOut: '17:25:00' },
-    { name: 'Noval', date: '2026-12-14', checkIn: '07:22:00', checkOut: '17:13:00' },
-    { name: 'Noval', date: '2026-12-21', checkOut: '14:22:00', patchOnly: true, note: 'Koreksi jam pulang 14:22' },
-    { name: 'Noval', date: '2026-12-30', checkOut: '16:47:00', patchOnly: true, note: 'Koreksi jam pulang 16:47' },
-    { name: 'Noval', date: '2027-01-02', lateRateDiscount: 150, patchOnly: true, note: 'Telat izin (potongan telat dikurangi Rp 150/mnt)' }
-  ];
-
-  function findOrCreateEmployeeByName(targetName) {
-    ensureAttendanceState(store);
-    const q = String(targetName || '').trim().toLowerCase();
-    let emp = store.employees.find(e => String(e.name || '').trim().toLowerCase() === q)
-      || store.employees.find(e => String(e.name || '').toLowerCase().includes(q) || String(e.username || '').toLowerCase().includes(q));
-    if (!emp) {
-      const cfg = store.attendanceConfig || {};
-      const slug = q.replace(/[^a-z0-9]/g, '') || 'staf';
-      emp = {
-        id: 'emp_' + slug + '_' + Date.now().toString(36).slice(-4),
-        name: targetName,
-        role: 'Produksi',
-        division: 'produksi',
-        username: slug,
-        password: '1234',
-        workStartTime: cfg.workStartTime || '07:00',
-        workEndTime: cfg.workEndTime || '17:00',
-        hourlyRate: cfg.hourlyRate || 9000,
-        overtimeRate: cfg.overtimeRate || 15000,
-        latePenaltyPerMin: cfg.latePenaltyPerMin ?? 150,
-        monthlyBaseSalary: 0,
-        active: true
-      };
-      store.employees.push(emp);
-    }
-    return emp;
+  // === EDIT REKAP GAJI (NOMINAL & JAM) ===
+  function updateEditPayrollPreview() {
+    const reg = Math.max(0, Math.round(Number(document.getElementById('epRegPay')?.value) || 0));
+    const late = Math.max(0, Math.round(Number(document.getElementById('epLateDed')?.value) || 0));
+    const ot = Math.max(0, Math.round(Number(document.getElementById('epOtPay')?.value) || 0));
+    const bonus = Math.max(0, Math.round(Number(document.getElementById('epBonus')?.value) || 0));
+    const net = Math.max(0, reg - late) + ot + bonus;
+    const el = document.getElementById('epNetTotalPreview');
+    if (el) el.textContent = safeFmtRp(net);
   }
 
-  function applyBatchAttendanceCorrectionsDec2026() {
+  function openEditPayrollRowModal(row) {
+    if (!row) return;
+    document.getElementById('editPayrollEmpId').value = row.id;
+    document.getElementById('editPayrollEmpSub').textContent = `${row.name} (${row.fromDate || ''} s/d ${row.toDate || ''})`;
+    document.getElementById('epDays').value = Number(row.days || 0);
+    document.getElementById('epLateMins').value = Number(row.lateMins || 0);
+    document.getElementById('epRegHours').value = Number(Number(row.regHours || 0).toFixed(2));
+    document.getElementById('epOtHours').value = Number(Number(row.otHours || 0).toFixed(2));
+    document.getElementById('epRegPay').value = Math.round(Number(row.regPay || 0));
+    document.getElementById('epLateDed').value = Math.round(Number(row.lateDed || 0));
+    document.getElementById('epOtPay').value = Math.round(Number(row.otPay || 0));
+    document.getElementById('epBonus').value = Math.round(Number(row.bonus || 0));
+    updateEditPayrollPreview();
+    document.getElementById('modalEditPayrollRow')?.classList.remove('hidden');
+  }
+  window.openEditPayrollRowModal = openEditPayrollRowModal;
+
+  function closeEditPayrollModal() {
+    document.getElementById('modalEditPayrollRow')?.classList.add('hidden');
+  }
+  document.getElementById('btnCloseEditPayrollModal')?.addEventListener('click', closeEditPayrollModal);
+  document.getElementById('btnCancelEditPayroll')?.addEventListener('click', closeEditPayrollModal);
+
+  ['epRegPay', 'epLateDed', 'epOtPay', 'epBonus'].forEach(id => {
+    document.getElementById(id)?.addEventListener('input', updateEditPayrollPreview);
+  });
+
+  document.getElementById('formEditPayrollRow')?.addEventListener('submit', (e) => {
+    e.preventDefault();
     ensureAttendanceState(store);
+    const empId = document.getElementById('editPayrollEmpId').value;
+    if (!empId) return;
     if (typeof captureAutoSnapshot === 'function') {
-      captureAutoSnapshot('Sebelum Koreksi & Susulan Absensi (10 Des–2 Jan)');
+      captureAutoSnapshot('Sebelum Edit Rekap Gaji Karyawan');
     }
-    const cfg = store.attendanceConfig || {};
-    const activePeriod = (typeof getActivePeriod === 'function') ? getActivePeriod() : null;
-    let added = 0;
-    let updated = 0;
-
-    BATCH_ATT_CORRECTIONS_DEC2026.forEach(item => {
-      const emp = findOrCreateEmployeeByName(item.name);
-      const empCfg = getEmpWorkCfg(emp.id, cfg);
-      const refStart = empCfg.workStartTime || '07:00';
-
-      let log = store.attendanceLogs.find(l => l.employeeId === emp.id && l.date === item.date);
-      if (!log) {
-        if (item.patchOnly && !item.checkOut && !item.checkIn) {
-          // Jika tanggal izin telat belum ada log-nya, tetap buat penanda agar tidak hilang
-          log = {
-            id: `att_corr_${emp.id}_${item.date}`,
-            periodId: activePeriod?.id || '',
-            employeeId: emp.id,
-            employeeName: emp.name,
-            date: item.date,
-            checkIn: '',
-            checkOut: '',
-            otStart: '',
-            otEnd: '',
-            overtimeHours: 0,
-            lateMinutes: 0,
-            lateRateDiscount: Number(item.lateRateDiscount || 0),
-            status: 'Hadir',
-            selfieIn: '',
-            selfieOut: '',
-            gpsStatus: 'Koreksi Admin',
-            distanceMeters: 0,
-            coords: '',
-            approval: 'Approved',
-            note: item.note || 'Koreksi Admin'
-          };
-          store.attendanceLogs.push(log);
-          added++;
-          return;
-        }
-        const lm = item.checkIn ? computeLateMinutes(item.checkIn, refStart) : 0;
-        log = {
-          id: `att_corr_${emp.id}_${item.date}`,
-          periodId: activePeriod?.id || '',
-          employeeId: emp.id,
-          employeeName: emp.name,
-          date: item.date,
-          checkIn: item.checkIn || '',
-          checkOut: item.checkOut || '',
-          otStart: '',
-          otEnd: '',
-          overtimeHours: 0,
-          lateMinutes: lm,
-          lateRateDiscount: Number(item.lateRateDiscount || 0),
-          status: lm > 0 ? 'Telat' : 'Hadir',
-          selfieIn: '',
-          selfieOut: '',
-          gpsStatus: 'Susulan Manual Admin',
-          distanceMeters: 0,
-          coords: '',
-          approval: 'Approved',
-          note: item.note || 'Absensi susulan (sebelum aplikasi dibuat)'
-        };
-        store.attendanceLogs.push(log);
-        added++;
-      } else {
-        if (item.checkIn) {
-          log.checkIn = item.checkIn;
-          const lm = computeLateMinutes(item.checkIn, log.shiftStart || refStart);
-          log.lateMinutes = lm;
-          log.status = lm > 0 ? 'Telat' : 'Hadir';
-        }
-        if (item.checkOut) {
-          log.checkOut = item.checkOut;
-        }
-        if (item.lateRateDiscount !== undefined) {
-          log.lateRateDiscount = Number(item.lateRateDiscount) || 0;
-        }
-        if (item.note) {
-          log.note = log.note ? (log.note.includes(item.note) ? log.note : `${log.note} | ${item.note}`) : item.note;
-        }
-        log.approval = 'Approved';
-        updated++;
-      }
-    });
-
-    // Atur rentang tanggal Rekap Gaji otomatis agar seluruh data 10 Des 2026 - 2 Jan 2027 langsung terlihat
-    const fromEl = document.getElementById('payrollFromDate');
-    const toEl = document.getElementById('payrollToDate');
-    if (fromEl) fromEl.value = '2026-12-10';
-    if (toEl) toEl.value = '2027-01-02';
-
+    const key = getPayrollBonusKey(empId);
+    store.payrollOverrides[key] = {
+      days: Math.max(0, Math.round(Number(document.getElementById('epDays').value) || 0)),
+      lateMins: Math.max(0, Math.round(Number(document.getElementById('epLateMins').value) || 0)),
+      regHours: Math.max(0, Number(document.getElementById('epRegHours').value) || 0),
+      otHours: Math.max(0, Number(document.getElementById('epOtHours').value) || 0),
+      regPay: Math.max(0, Math.round(Number(document.getElementById('epRegPay').value) || 0)),
+      lateDed: Math.max(0, Math.round(Number(document.getElementById('epLateDed').value) || 0)),
+      otPay: Math.max(0, Math.round(Number(document.getElementById('epOtPay').value) || 0))
+    };
+    store.payrollBonuses[key] = Math.max(0, Math.round(Number(document.getElementById('epBonus').value) || 0));
     persistStoreAndSync();
-    renderAttendanceModule();
-    if (typeof showToast === 'function') {
-      showToast(`Selesai! ${added} absensi susulan ditambahkan & ${updated} log dikoreksi untuk Rosi, Fathul, Marzuki, Doni & Noval.`, '✅');
-    }
-  }
+    renderPayrollSummary();
+    closeEditPayrollModal();
+    if (typeof showToast === 'function') showToast('Rekap gaji & jam kerja berhasil diperbarui!', '✅');
+  });
 
-  document.getElementById('btnApplyBatchAttCorrection')?.addEventListener('click', applyBatchAttendanceCorrectionsDec2026);
+  document.getElementById('btnResetPayrollOverride')?.addEventListener('click', () => {
+    ensureAttendanceState(store);
+    const empId = document.getElementById('editPayrollEmpId').value;
+    if (!empId) return;
+    const key = getPayrollBonusKey(empId);
+    if (store.payrollOverrides && store.payrollOverrides[key]) {
+      delete store.payrollOverrides[key];
+      persistStoreAndSync();
+      renderPayrollSummary();
+      closeEditPayrollModal();
+      if (typeof showToast === 'function') showToast('Rekap gaji dikembalikan ke hitungan absensi otomatis.', '🔄');
+    } else {
+      closeEditPayrollModal();
+    }
+  });
 
   // Event handler Edit Log Absensi Harian (Admin)
   function closeEditAttModal() {
