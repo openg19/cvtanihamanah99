@@ -1495,7 +1495,8 @@
             <h2 class="text-base sm:text-lg font-extrabold text-[#0C1F1A]">💰 Rekap Gaji Karyawan</h2>
             <span id="payrollAllTotalBanner" class="text-[11px] font-bold bg-[#0B2E25] text-amber-200 px-3 py-1 rounded-full">Total Semua: Rp 0</span>
           </div>
-          <div class="flex items-center gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="btnApplyBatchAttCorrection" class="px-3.5 py-1.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shrink-0 shadow-sm transition">📥 Terapkan Susulan & Koreksi Absen (10 Des–2 Jan)</button>
             <button type="button" id="btnPayrollShowAll" class="hidden px-3 py-1.5 rounded-full bg-stone-100 hover:bg-stone-200 text-[#0C1F1A] text-xs font-bold transition">← Semua Karyawan</button>
             <button type="button" id="btnExportPayrollCsv" class="px-3.5 py-1.5 rounded-full bg-amber-400 hover:bg-amber-500 text-[#0B2E25] text-xs font-extrabold shrink-0 transition">⬇️ Export CSV Laporan</button>
           </div>
@@ -1623,6 +1624,7 @@
                   <th class="py-2.5 px-2 text-right text-rose-700">Pot. Telat</th>
                   <th class="py-2.5 px-2 text-right">Reg / OT</th>
                   <th class="py-2.5 px-3 text-right">Gaji Bersih</th>
+                  <th class="py-2.5 px-2 text-center">Edit</th>
                 </tr>
               </thead>
               <tbody id="payrollEmpDailyBody" class="divide-y divide-stone-100"></tbody>
@@ -2458,6 +2460,45 @@
           </div>
         </div>
       </div>
+    </div>
+  </div>
+
+  <!-- MODAL EDIT LOG ABSENSI HARIAN (ADMIN) -->
+  <div id="modalEditAttLog" class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md overflow-hidden">
+      <div class="bg-slate-900 text-white px-4 py-3 flex items-center justify-between">
+        <div>
+          <h3 class="text-sm font-extrabold">✏️ Koreksi Absensi Harian</h3>
+          <p id="editAttModalSub" class="text-[11px] text-slate-300">Karyawan • Tanggal</p>
+        </div>
+        <button id="btnCloseEditAttModal" type="button" class="text-slate-300 hover:text-white text-lg font-bold px-2">✕</button>
+      </div>
+      <form id="formEditAttLog" class="p-4 space-y-3 text-xs">
+        <input type="hidden" id="editAttLogId" />
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="editAttCheckIn" class="block font-bold text-slate-700 mb-1">Jam Masuk (HH:MM)</label>
+            <input id="editAttCheckIn" type="time" step="1" class="w-full rounded-lg border border-slate-300 px-3 py-2 font-mono font-bold" />
+          </div>
+          <div>
+            <label for="editAttCheckOut" class="block font-bold text-slate-700 mb-1">Jam Pulang (HH:MM)</label>
+            <input id="editAttCheckOut" type="time" step="1" class="w-full rounded-lg border border-slate-300 px-3 py-2 font-mono font-bold" />
+          </div>
+        </div>
+        <div>
+          <label for="editAttLateDiscount" class="block font-bold text-slate-700 mb-1">Kurangi Denda Telat (Rp / menit)</label>
+          <input id="editAttLateDiscount" type="number" min="0" step="10" value="0" class="w-full rounded-lg border border-slate-300 px-3 py-2 font-bold" placeholder="Misal: 150 jika telat izin" />
+          <p class="text-[10px] text-slate-500 mt-1">Isi <b>150</b> jika karyawan telat dengan izin sehingga tarif denda telat hari tersebut dikurangi Rp 150/menit.</p>
+        </div>
+        <div>
+          <label for="editAttNote" class="block font-bold text-slate-700 mb-1">Catatan / Keterangan</label>
+          <input id="editAttNote" type="text" class="w-full rounded-lg border border-slate-300 px-3 py-2" placeholder="Misal: Telat izin / koreksi jam pulang" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button id="btnCancelEditAtt" type="button" class="px-4 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold">Batal</button>
+          <button type="submit" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold">💾 Simpan Koreksi</button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -5787,7 +5828,9 @@
     const lateMinutes = Number.isFinite(Number(log.lateMinutes)) ? Number(log.lateMinutes) : computeLateMinutes(log.checkIn, refStartStr);
     const hrRate = Number(cfg.hourlyRate || 9000);
     const otRate = Number(cfg.overtimeRate || 15000);
-    const lateRate = Number.isFinite(Number(cfg.latePenaltyPerMin)) ? Number(cfg.latePenaltyPerMin) : Math.round(hrRate / 60);
+    const rawLateRate = Number.isFinite(Number(cfg.latePenaltyPerMin)) ? Number(cfg.latePenaltyPerMin) : Math.round(hrRate / 60);
+    const lateRateDiscount = Math.max(0, Number(log.lateRateDiscount || 0));
+    const lateRate = Math.max(0, rawLateRate - lateRateDiscount);
 
     // Jam kerja aktual dihitung penuh (datang lebih awal & pulang lebih akhir tetap dibayar).
     // Patokan jam masuk hanya dipakai untuk menghitung potongan keterlambatan (tanpa double-potong).
@@ -6212,20 +6255,254 @@
         detailCard.classList.remove('hidden');
         if (detailTitle) detailTitle.textContent = `Rincian Harian & Potongan Telat — ${rows[0].name}`;
         detailBody.innerHTML = rows[0].logs.length === 0
-          ? `<tr><td colspan="6" class="py-5 text-center text-stone-400">Belum ada absensi pada rentang tanggal ini.</td></tr>`
-          : rows[0].logs.map(({ log, pay }) => `<tr>
-              <td class="py-2 px-3 font-mono font-semibold text-[#0C1F1A]">${log.date || '-'}</td>
-              <td class="py-2 px-2 font-mono text-stone-600">${log.checkIn || '--:--'} / ${log.checkOut || '--:--'}${log.otStart ? ` <span class="text-amber-700">(OT ${log.otStart}-${log.otEnd || '..'})</span>` : ''}</td>
-              <td class="py-2 px-2 text-right ${pay.lateMinutes > 0 ? 'text-amber-800 font-bold' : 'text-stone-400'}">${pay.lateMinutes} mnt</td>
-              <td class="py-2 px-2 text-right ${pay.lateDeduction > 0 ? 'text-rose-600 font-bold' : 'text-stone-400'}">${pay.lateDeduction > 0 ? '-' + safeFmtRp(pay.lateDeduction) : 'Rp 0'}</td>
-              <td class="py-2 px-2 text-right font-mono">${pay.regHours.toFixed(1)}j / ${pay.otHours.toFixed(1)}j</td>
-              <td class="py-2 px-3 text-right font-extrabold text-emerald-800">${safeFmtRp(pay.total)}</td>
+          ? `<tr><td colspan="7" class="py-5 text-center text-stone-400">Belum ada absensi pada rentang tanggal ini.</td></tr>`
+          : rows[0].logs.slice().sort((a, b) => String(a.log.date || '').localeCompare(String(b.log.date || ''))).map(({ log, pay }) => `<tr>
+              <td class="py-2 px-3 font-mono font-semibold text-[#0C1F1A] whitespace-nowrap">${log.date || '-'}</td>
+              <td class="py-2 px-2 font-mono text-stone-600 whitespace-nowrap">${log.checkIn || '--:--'} / ${log.checkOut || '--:--'}${log.otStart ? ` <span class="text-amber-700">(OT ${log.otStart}-${log.otEnd || '..'})</span>` : ''}</td>
+              <td class="py-2 px-2 text-right ${pay.lateMinutes > 0 ? 'text-amber-800 font-bold' : 'text-stone-400'} whitespace-nowrap">${pay.lateMinutes} mnt</td>
+              <td class="py-2 px-2 text-right ${pay.lateDeduction > 0 ? 'text-rose-600 font-bold' : 'text-stone-400'} whitespace-nowrap">${pay.lateDeduction > 0 ? '-' + safeFmtRp(pay.lateDeduction) : 'Rp 0'}${Number(log.lateRateDiscount || 0) > 0 ? ` <span class="inline-block text-[9px] bg-emerald-100 text-emerald-800 font-bold px-1.5 py-0.5 rounded ml-1">Izin -${Number(log.lateRateDiscount)}/m</span>` : ''}</td>
+              <td class="py-2 px-2 text-right font-mono whitespace-nowrap">${pay.regHours.toFixed(1)}j / ${pay.otHours.toFixed(1)}j</td>
+              <td class="py-2 px-3 text-right font-extrabold text-emerald-800 whitespace-nowrap">${safeFmtRp(pay.total)}</td>
+              <td class="py-2 px-2 text-center"><button type="button" data-edit-att-log="${log.id}" class="text-[11px] font-bold px-2 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 transition">✏️</button></td>
             </tr>`).join('');
       } else {
         detailCard.classList.add('hidden');
       }
     }
   }
+
+  // === KOREKSI & SUSULAN ABSENSI (DES 2026 - JAN 2027) + EDIT HARIAN ADMIN ===
+  const BATCH_ATT_CORRECTIONS_DEC2026 = [
+    // ROSI
+    { name: 'Rosi', date: '2026-12-10', checkIn: '07:49:00', checkOut: '12:11:00' },
+    { name: 'Rosi', date: '2026-12-11', checkIn: '07:40:00', checkOut: '17:00:00' },
+    { name: 'Rosi', date: '2026-12-12', checkIn: '07:18:00', checkOut: '12:19:00' },
+    { name: 'Rosi', date: '2026-12-14', checkIn: '07:19:00', checkOut: '17:21:00' },
+    { name: 'Rosi', date: '2026-12-15', checkIn: '07:15:00', checkOut: '12:11:00' },
+    { name: 'Rosi', date: '2026-12-21', checkOut: '14:22:00', patchOnly: true, note: 'Koreksi jam pulang 14:22' },
+    { name: 'Rosi', date: '2026-12-18', lateRateDiscount: 150, patchOnly: true, note: 'Telat izin (potongan telat dikurangi Rp 150/mnt)' },
+    // FATHUL
+    { name: 'Fathul', date: '2026-12-10', checkIn: '07:20:00', checkOut: '16:03:00' },
+    { name: 'Fathul', date: '2026-12-11', checkIn: '08:10:00', checkOut: '17:00:00' },
+    { name: 'Fathul', date: '2026-12-12', checkIn: '07:10:00', checkOut: '17:00:00' },
+    { name: 'Fathul', date: '2026-12-14', checkIn: '07:36:00', checkOut: '17:13:00' },
+    { name: 'Fathul', date: '2026-12-15', checkIn: '07:36:00', checkOut: '14:07:00' },
+    { name: 'Fathul', date: '2026-12-17', lateRateDiscount: 150, patchOnly: true, note: 'Telat izin (potongan telat dikurangi Rp 150/mnt)' },
+    { name: 'Fathul', date: '2027-01-02', lateRateDiscount: 150, patchOnly: true, note: 'Telat izin (potongan telat dikurangi Rp 150/mnt)' },
+    // MARZUKI
+    { name: 'Marzuki', date: '2026-12-10', checkIn: '07:15:00', checkOut: '16:00:00' },
+    { name: 'Marzuki', date: '2026-12-11', checkIn: '07:20:00', checkOut: '17:00:00' },
+    { name: 'Marzuki', date: '2026-12-12', checkIn: '07:04:00', checkOut: '16:59:00' },
+    { name: 'Marzuki', date: '2026-12-14', checkIn: '07:10:00', checkOut: '17:14:00' },
+    { name: 'Marzuki', date: '2026-12-15', checkIn: '06:59:00', checkOut: '14:08:00' },
+    { name: 'Marzuki', date: '2026-12-30', checkOut: '16:47:00', patchOnly: true, note: 'Koreksi jam pulang 16:47' },
+    { name: 'Marzuki', date: '2027-01-02', lateRateDiscount: 150, patchOnly: true, note: 'Telat izin (potongan telat dikurangi Rp 150/mnt)' },
+    { name: 'Marzuki', date: '2026-12-17', lateRateDiscount: 150, patchOnly: true, note: 'Telat izin (potongan telat dikurangi Rp 150/mnt)' },
+    // DONI
+    { name: 'Doni', date: '2026-12-10', checkIn: '07:18:00', checkOut: '16:10:00' },
+    { name: 'Doni', date: '2026-12-11', checkIn: '07:50:00', checkOut: '17:00:00' },
+    { name: 'Doni', date: '2026-12-12', checkIn: '07:38:00', checkOut: '17:37:00' },
+    { name: 'Doni', date: '2026-12-14', checkIn: '07:54:00', checkOut: '17:13:00' },
+    { name: 'Doni', date: '2026-12-15', checkIn: '07:18:00', checkOut: '14:07:00' },
+    // NOVAL
+    { name: 'Noval', date: '2026-12-10', checkIn: '06:19:00', checkOut: '16:10:00' },
+    { name: 'Noval', date: '2026-12-11', checkIn: '07:36:00', checkOut: '17:00:00' },
+    { name: 'Noval', date: '2026-12-12', checkIn: '06:40:00', checkOut: '17:25:00' },
+    { name: 'Noval', date: '2026-12-14', checkIn: '07:22:00', checkOut: '17:13:00' },
+    { name: 'Noval', date: '2026-12-21', checkOut: '14:22:00', patchOnly: true, note: 'Koreksi jam pulang 14:22' },
+    { name: 'Noval', date: '2026-12-30', checkOut: '16:47:00', patchOnly: true, note: 'Koreksi jam pulang 16:47' },
+    { name: 'Noval', date: '2027-01-02', lateRateDiscount: 150, patchOnly: true, note: 'Telat izin (potongan telat dikurangi Rp 150/mnt)' }
+  ];
+
+  function findOrCreateEmployeeByName(targetName) {
+    ensureAttendanceState(store);
+    const q = String(targetName || '').trim().toLowerCase();
+    let emp = store.employees.find(e => String(e.name || '').trim().toLowerCase() === q)
+      || store.employees.find(e => String(e.name || '').toLowerCase().includes(q) || String(e.username || '').toLowerCase().includes(q));
+    if (!emp) {
+      const cfg = store.attendanceConfig || {};
+      const slug = q.replace(/[^a-z0-9]/g, '') || 'staf';
+      emp = {
+        id: 'emp_' + slug + '_' + Date.now().toString(36).slice(-4),
+        name: targetName,
+        role: 'Produksi',
+        division: 'produksi',
+        username: slug,
+        password: '1234',
+        workStartTime: cfg.workStartTime || '07:00',
+        workEndTime: cfg.workEndTime || '17:00',
+        hourlyRate: cfg.hourlyRate || 9000,
+        overtimeRate: cfg.overtimeRate || 15000,
+        latePenaltyPerMin: cfg.latePenaltyPerMin ?? 150,
+        monthlyBaseSalary: 0,
+        active: true
+      };
+      store.employees.push(emp);
+    }
+    return emp;
+  }
+
+  function applyBatchAttendanceCorrectionsDec2026() {
+    ensureAttendanceState(store);
+    if (typeof captureAutoSnapshot === 'function') {
+      captureAutoSnapshot('Sebelum Koreksi & Susulan Absensi (10 Des–2 Jan)');
+    }
+    const cfg = store.attendanceConfig || {};
+    const activePeriod = (typeof getActivePeriod === 'function') ? getActivePeriod() : null;
+    let added = 0;
+    let updated = 0;
+
+    BATCH_ATT_CORRECTIONS_DEC2026.forEach(item => {
+      const emp = findOrCreateEmployeeByName(item.name);
+      const empCfg = getEmpWorkCfg(emp.id, cfg);
+      const refStart = empCfg.workStartTime || '07:00';
+
+      let log = store.attendanceLogs.find(l => l.employeeId === emp.id && l.date === item.date);
+      if (!log) {
+        if (item.patchOnly && !item.checkOut && !item.checkIn) {
+          // Jika tanggal izin telat belum ada log-nya, tetap buat penanda agar tidak hilang
+          log = {
+            id: `att_corr_${emp.id}_${item.date}`,
+            periodId: activePeriod?.id || '',
+            employeeId: emp.id,
+            employeeName: emp.name,
+            date: item.date,
+            checkIn: '',
+            checkOut: '',
+            otStart: '',
+            otEnd: '',
+            overtimeHours: 0,
+            lateMinutes: 0,
+            lateRateDiscount: Number(item.lateRateDiscount || 0),
+            status: 'Hadir',
+            selfieIn: '',
+            selfieOut: '',
+            gpsStatus: 'Koreksi Admin',
+            distanceMeters: 0,
+            coords: '',
+            approval: 'Approved',
+            note: item.note || 'Koreksi Admin'
+          };
+          store.attendanceLogs.push(log);
+          added++;
+          return;
+        }
+        const lm = item.checkIn ? computeLateMinutes(item.checkIn, refStart) : 0;
+        log = {
+          id: `att_corr_${emp.id}_${item.date}`,
+          periodId: activePeriod?.id || '',
+          employeeId: emp.id,
+          employeeName: emp.name,
+          date: item.date,
+          checkIn: item.checkIn || '',
+          checkOut: item.checkOut || '',
+          otStart: '',
+          otEnd: '',
+          overtimeHours: 0,
+          lateMinutes: lm,
+          lateRateDiscount: Number(item.lateRateDiscount || 0),
+          status: lm > 0 ? 'Telat' : 'Hadir',
+          selfieIn: '',
+          selfieOut: '',
+          gpsStatus: 'Susulan Manual Admin',
+          distanceMeters: 0,
+          coords: '',
+          approval: 'Approved',
+          note: item.note || 'Absensi susulan (sebelum aplikasi dibuat)'
+        };
+        store.attendanceLogs.push(log);
+        added++;
+      } else {
+        if (item.checkIn) {
+          log.checkIn = item.checkIn;
+          const lm = computeLateMinutes(item.checkIn, log.shiftStart || refStart);
+          log.lateMinutes = lm;
+          log.status = lm > 0 ? 'Telat' : 'Hadir';
+        }
+        if (item.checkOut) {
+          log.checkOut = item.checkOut;
+        }
+        if (item.lateRateDiscount !== undefined) {
+          log.lateRateDiscount = Number(item.lateRateDiscount) || 0;
+        }
+        if (item.note) {
+          log.note = log.note ? (log.note.includes(item.note) ? log.note : `${log.note} | ${item.note}`) : item.note;
+        }
+        log.approval = 'Approved';
+        updated++;
+      }
+    });
+
+    // Atur rentang tanggal Rekap Gaji otomatis agar seluruh data 10 Des 2026 - 2 Jan 2027 langsung terlihat
+    const fromEl = document.getElementById('payrollFromDate');
+    const toEl = document.getElementById('payrollToDate');
+    if (fromEl) fromEl.value = '2026-12-10';
+    if (toEl) toEl.value = '2027-01-02';
+
+    persistStoreAndSync();
+    renderAttendanceModule();
+    if (typeof showToast === 'function') {
+      showToast(`Selesai! ${added} absensi susulan ditambahkan & ${updated} log dikoreksi untuk Rosi, Fathul, Marzuki, Doni & Noval.`, '✅');
+    }
+  }
+
+  document.getElementById('btnApplyBatchAttCorrection')?.addEventListener('click', applyBatchAttendanceCorrectionsDec2026);
+
+  // Event handler Edit Log Absensi Harian (Admin)
+  function closeEditAttModal() {
+    document.getElementById('modalEditAttLog')?.classList.add('hidden');
+  }
+  document.getElementById('btnCloseEditAttModal')?.addEventListener('click', closeEditAttModal);
+  document.getElementById('btnCancelEditAtt')?.addEventListener('click', closeEditAttModal);
+
+  document.getElementById('payrollEmpDailyBody')?.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-edit-att-log]');
+    if (!btn) return;
+    const logId = btn.getAttribute('data-edit-att-log');
+    const log = (store.attendanceLogs || []).find(l => String(l.id) === String(logId));
+    if (!log) return;
+    document.getElementById('editAttLogId').value = log.id;
+    document.getElementById('editAttModalSub').textContent = `${log.employeeName || 'Karyawan'} • ${log.date || '-'}`;
+    document.getElementById('editAttCheckIn').value = (log.checkIn || '').slice(0, 8);
+    document.getElementById('editAttCheckOut').value = (log.checkOut || '').slice(0, 8);
+    document.getElementById('editAttLateDiscount').value = Number(log.lateRateDiscount || 0);
+    document.getElementById('editAttNote').value = log.note || '';
+    document.getElementById('modalEditAttLog')?.classList.remove('hidden');
+  });
+
+  document.getElementById('formEditAttLog')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const logId = document.getElementById('editAttLogId').value;
+    const log = (store.attendanceLogs || []).find(l => String(l.id) === String(logId));
+    if (!log) return;
+    if (typeof captureAutoSnapshot === 'function') {
+      captureAutoSnapshot(`Sebelum Edit Absen ${log.employeeName || ''} ${log.date || ''}`);
+    }
+    const rawIn = (document.getElementById('editAttCheckIn').value || '').trim();
+    const rawOut = (document.getElementById('editAttCheckOut').value || '').trim();
+    const disc = Math.max(0, Number(document.getElementById('editAttLateDiscount').value) || 0);
+    const note = (document.getElementById('editAttNote').value || '').trim();
+
+    if (rawIn) {
+      log.checkIn = rawIn.length === 5 ? `${rawIn}:00` : rawIn;
+      const empCfg = getEmpWorkCfg(log.employeeId, store.attendanceConfig || {});
+      const refStart = log.shiftStart || empCfg.workStartTime || '07:00';
+      const lm = computeLateMinutes(log.checkIn, refStart);
+      log.lateMinutes = lm;
+      log.status = lm > 0 ? 'Telat' : 'Hadir';
+    }
+    if (rawOut) {
+      log.checkOut = rawOut.length === 5 ? `${rawOut}:00` : rawOut;
+    }
+    log.lateRateDiscount = disc;
+    log.note = note;
+    log.approval = 'Approved';
+
+    persistStoreAndSync();
+    renderAttendanceModule();
+    closeEditAttModal();
+    if (typeof showToast === 'function') showToast('Koreksi absensi berhasil disimpan!', '✅');
+  });
 
   function renderAttendanceModule() {
     if (typeof store === 'undefined' || !store) return;
